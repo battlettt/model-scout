@@ -1612,10 +1612,10 @@ test("type scale: base 16px with 1.5 line height, nothing below 12px", function 
     assert.ok(px >= 12, "font-size under 12px: " + m[0]);
   }
 });
-test("system font stacks only: serif headings, sans UI, mono figures with tabular numbers", function () {
+test("system font stacks only: condensed display headings, sans UI, mono figures with tabular numbers", function () {
   assert.ok(!/@font-face|@import/.test(css));
-  assert.ok(/--font-serif:[^;]*serif;/.test(css) && /--font-sans:[^;]*system-ui/.test(css) && /--font-mono:[^;]*monospace;/.test(css));
-  assert.ok(/h1, h2, h3 \{[^}]*font-family: var\(--font-serif\)/.test(css));
+  assert.ok(/--font-display:[^;]*Condensed[^;]*sans-serif;/.test(css) && /--font-sans:[^;]*system-ui/.test(css) && /--font-mono:[^;]*monospace;/.test(css));
+  assert.ok(/h1, h2, h3 \{[^}]*font-family: var\(--font-display\)/.test(css));
   assert.ok(/\.figure-value \{[^}]*font-variant-numeric: tabular-nums/.test(css));
 });
 test("motion: reduced-motion respected, width and height never animated, durations vary", function () {
@@ -1659,8 +1659,8 @@ test("loading, empty, and error states exist in the markup and the UI code", fun
   assert.ok(/data-state", "error"/.test(appJs) && /"offline"/.test(appJs));
 });
 test("winner treatment: best pick marker on the headline, table row, and card", function () {
-  assert.ok(/var BEST_FLAG = '<span class="best-flag">/.test(appJs) && /Best pick<\/span>'/.test(appJs));
-  assert.ok(/pick-tag">Best pick</.test(appJs));
+  assert.ok(/var BEST_FLAG = '<span class="best-flag">/.test(appJs) && /First overall<\/span>'/.test(appJs));
+  assert.ok(/pick-tag">First overall</.test(appJs));
   assert.ok(/\.card\.is-top \{[^}]*border: 2px solid var\(--accent\)/.test(css));
   assert.ok(/\.top-pick \{[^}]*border: 2px solid var\(--accent\)/.test(css));
   assert.ok(/<svg[^>]*aria-hidden="true"/.test(appJs), "decorative icon hidden from screen readers");

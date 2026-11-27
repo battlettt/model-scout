@@ -3,45 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Model Scout: pick the right LLM for your task</title>
+  <title>Model Scout: a draft board for picking an LLM</title>
   <meta name="description" content="Describe your task and constraints. Model Scout ranks LLMs on cost, quality, speed, context, and privacy, and explains every pick.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%230b5d57' stroke-width='5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=96f3e63d2d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%2315211b'/%3E%3Crect x='6' y='9' width='20' height='5' fill='%23ff8f5c'/%3E%3Crect x='6' y='18' width='14' height='5' fill='%23f2f4ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=0bebba6392">
 </head>
 <body>
   <a class="skip" href="#results">Skip to results</a>
   <header class="masthead">
-    <div class="wrap">
-      <p class="kicker"><span class="kicker-mark" aria-hidden="true"></span>LLM selection instrument</p>
-      <h1>Model Scout</h1>
-      <p class="tagline">Describe your task. Get a ranked shortlist of LLMs, the reason for each pick, what you give up, and what it costs per month.</p>
-      <nav class="sections" aria-label="Sections">
-        <a href="#profile-section"><span class="nav-num">1</span> Task profile</a>
-        <a href="#results"><span class="nav-num">2</span> Results</a>
-        <a href="#chat"><span class="nav-num">3</span> Ask a model</a>
-        <a href="#playbook"><span class="nav-num">4</span> What to use when</a>
-        <a href="#market"><span class="nav-num">5</span> Market watch</a>
-        <a href="#switch"><span class="nav-num">6</span> Switch triggers</a>
-        <a href="#about"><span class="nav-num">7</span> About the data</a>
-      </nav>
+    <div class="wrap mast-grid">
+      <div class="mast-id">
+        <p class="kicker">Scouting reports on LLMs</p>
+        <h1>Model <span class="h1-mark">Scout</span></h1>
+        <p class="tagline">Fill in what your team needs. Get a draft board of models, each with a scouting report, a grade and a monthly cost.</p>
+      </div>
+      <section id="data-status" class="status" data-state="loading" aria-live="polite" aria-label="Catalog status">
+        <p class="loading-line"><span class="spinner" aria-hidden="true"></span>Loading the model catalog...</p>
+      </section>
+    </div>
+    <div class="sections-bar">
+      <div class="wrap">
+        <nav class="sections" aria-label="Sections">
+          <a href="#profile-section"><span class="nav-num">1</span> Needs sheet</a>
+          <a href="#results"><span class="nav-num">2</span> Draft board</a>
+          <a href="#chat"><span class="nav-num">3</span> Ask a model</a>
+          <a href="#playbook"><span class="nav-num">4</span> Playbook</a>
+          <a href="#market"><span class="nav-num">5</span> Transaction wire</a>
+          <a href="#switch"><span class="nav-num">6</span> When to switch</a>
+          <a href="#about"><span class="nav-num">7</span> About the data</a>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
-    <section id="data-status" class="status" data-state="loading" aria-live="polite">
-      <p class="loading-line"><span class="spinner" aria-hidden="true"></span>Loading the model catalog...</p>
-    </section>
     <noscript><p class="verdict warn">The ranking needs JavaScript. The playbook and switch triggers below still work as plain guidance.</p></noscript>
 
     <section id="profile-section" class="block" aria-labelledby="profile-h">
       <div class="block-head">
-        <h2 id="profile-h"><span class="sec-num">1.</span> Describe your task</h2>
-        <p class="block-lede">Start with a sentence, then adjust the constraints. The ranking below updates as you type.</p>
+        <h2 id="profile-h">Needs sheet</h2>
+        <p class="block-lede">What the model has to do, and the limits it has to fit. Start with a sentence, then adjust the constraints. The draft board below updates as you type.</p>
       </div>
       <form id="profile" class="panel profiler" novalidate>
         <div id="presets" class="presets" hidden>
-          <p id="presets-label" class="presets-label">Start from a common case</p>
+          <p id="presets-label" class="presets-label">Start from a common need</p>
           <div id="preset-list" class="preset-list" role="group" aria-labelledby="presets-label"></div>
           <p id="preset-result" class="muted preset-result" aria-live="polite"></p>
         </div>
@@ -237,7 +243,7 @@
 
     <section id="results" class="block" aria-labelledby="results-h" tabindex="-1">
       <div class="block-head">
-        <h2 id="results-h"><span class="sec-num">2.</span> Ranked models</h2>
+        <h2 id="results-h">Draft board</h2>
         <p id="result-count" class="block-lede readout" aria-live="polite">Ranking will appear once the catalog loads.</p>
         <div class="share-row">
           <button type="button" id="pin-btn" class="btn">Pin this result</button>
@@ -267,7 +273,7 @@
         <div class="results-side">
           <aside class="weights-box panel" aria-labelledby="weights-h">
             <div class="weights-head">
-              <h3 id="weights-h">How your profile weights each factor</h3>
+              <h3 id="weights-h">Team priorities</h3>
               <button type="button" id="weights-edit" class="btn btn-small" aria-pressed="false">Set by hand</button>
             </div>
             <ul id="weights" class="weights"></ul>
@@ -275,7 +281,7 @@
             <button type="button" id="weights-reset" class="btn btn-small weights-reset" hidden>Back to profile weights</button>
           </aside>
           <aside class="tips-box panel" aria-labelledby="tips-h">
-            <h3 id="tips-h">What would change the pick</h3>
+            <h3 id="tips-h"><span class="note-tag">Scout's note</span>What would change the pick</h3>
             <p id="tips-lede" class="muted small-print">Move one weight, keep the others in proportion: the share at which another model comes first. Solved exactly, not sampled.</p>
             <ul id="tips" class="tips"></ul>
             <p id="tips-status" class="muted small-print" aria-live="polite"></p>
@@ -284,7 +290,57 @@
       </div>
 
       <div class="sub-head">
-        <h3 id="whatif-h">What if one constraint changed</h3>
+        <h3>The big board</h3>
+        <p class="muted">Every ranked model, in draft order. Scores are 0 to 100. Factor columns show each factor's score before weighting. * means that figure is not verified.</p>
+      </div>
+      <div class="toolbar">
+        <div class="check">
+          <input id="include-live" type="checkbox" disabled aria-describedby="include-live-help">
+          <label for="include-live">Also rank other live models from OpenRouter (not reviewed: quality and speed not rated)</label>
+        </div>
+        <small id="include-live-help">Turns on once the live OpenRouter list has loaded.</small>
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th><th scope="col">Model</th><th scope="col">Score</th>
+              <th scope="col">Cost</th><th scope="col">Quality</th><th scope="col">Speed</th><th scope="col">Context fit</th><th scope="col">Privacy</th>
+              <th scope="col">Monthly cost</th><th scope="col">Price in / out per 1M</th><th scope="col">Context</th><th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody id="compare-body">
+            <tr class="placeholder"><td colspan="12">Loading rankings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section id="h2h" class="h2h" aria-labelledby="h2h-h" tabindex="-1" hidden>
+        <div class="sub-head">
+          <h3 id="h2h-h">Head to head</h3>
+          <p id="h2h-lede" class="muted">The models you picked with Compare. The better figure in each row is marked.</p>
+        </div>
+        <div class="h2h-wrap" tabindex="0" role="region" aria-labelledby="h2h-h">
+          <table class="h2h-table" id="h2h-table"></table>
+        </div>
+        <div class="row h2h-actions">
+          <button type="button" id="h2h-ask" class="btn primary">Ask the first two side by side</button>
+          <button type="button" id="h2h-clear" class="btn">Clear the comparison</button>
+        </div>
+      </section>
+
+      <div class="sub-head">
+        <h3>Value board</h3>
+        <p class="muted">Every ranked model by score and monthly cost at your volume. The line joins the models that nothing else beats on both, so anything under it costs more for a lower score. Point at a dot to name it; select one to open its card. With a keyboard, focus the map, step with the arrow keys (left and right by cost, up and down by score), and press Enter to open the card.</p>
+      </div>
+      <figure id="value-map-fig" class="value-map panel">
+        <div id="value-map" class="vm-plot" tabindex="0" role="group" aria-label="Value map. Arrow keys step between models, Enter opens the card." aria-describedby="value-map-readout"><p class="muted">The map appears once the ranking loads.</p></div>
+        <figcaption id="value-map-readout" class="vm-readout" aria-live="polite"></figcaption>
+      </figure>
+
+      <div class="sub-head">
+        <h3 id="whatif-h">If the needs changed</h3>
         <p class="muted">Each line reruns the ranking with one setting changed and everything else kept. Only changes that move the pick, or keep it and cut its monthly cost by 5% or more, are shown.</p>
       </div>
       <ul id="whatif" class="whatif" aria-labelledby="whatif-h"></ul>
@@ -294,7 +350,21 @@
       </div>
 
       <div class="sub-head">
-        <h3 id="route-h">Split traffic with a cheaper model</h3>
+        <h3>Scouting cards</h3>
+        <p id="cards-lede" class="muted">One card per ranked model: its stat line, the scout's take, what you give up, capabilities, source and data status.</p>
+      </div>
+      <div id="cards" class="cards"></div>
+      <div class="cards-more">
+        <button type="button" id="cards-toggle" class="btn" aria-controls="cards" aria-expanded="false" hidden>Show every scouting card</button>
+      </div>
+
+      <div class="sub-head">
+        <h3>Did not make the board</h3>
+        <p id="excluded-summary" class="muted" aria-live="polite"></p>
+      </div>
+      <ul id="excluded" class="excluded"></ul>
+      <div class="sub-head">
+        <h3 id="route-h">Platoon with a cheaper model</h3>
         <p class="muted">Send the easy share of requests to a cheaper ranked model and keep the top pick for the rest. This prices the split only. How well the mix works depends on how you sort easy requests from hard ones (a rule, a classifier, or the cheaper model's own confidence), and that sorting has its own cost, so test the cheaper model on your own examples first.</p>
       </div>
       <div id="route" class="route panel" aria-labelledby="route-h">
@@ -313,7 +383,7 @@
       </div>
 
       <div class="sub-head">
-        <h3 id="kit-h">Test the shortlist on your own examples</h3>
+        <h3 id="kit-h">Run a tryout on your own examples</h3>
         <p class="muted">Download a short Python script (standard library only) that sends your own examples to these models through OpenRouter and writes each answer, the seconds it took, tokens, and an estimated cost to a CSV. That gives you measured speed and quality on your task, which no ranking can. The script reads your key from the OPENROUTER_API_KEY environment variable and never holds one. Nothing runs from this page, and each request is billed to your OpenRouter account.</p>
       </div>
       <div id="kit" class="kit panel" aria-labelledby="kit-h">
@@ -354,75 +424,11 @@
         </div>
       </div>
 
-      <div class="sub-head">
-        <h3>Value map</h3>
-        <p class="muted">Every ranked model by score and monthly cost at your volume. The line joins the models that nothing else beats on both, so anything under it costs more for a lower score. Point at a dot to name it; select one to open its card. With a keyboard, focus the map, step with the arrow keys (left and right by cost, up and down by score), and press Enter to open the card.</p>
-      </div>
-      <figure id="value-map-fig" class="value-map panel">
-        <div id="value-map" class="vm-plot" tabindex="0" role="group" aria-label="Value map. Arrow keys step between models, Enter opens the card." aria-describedby="value-map-readout"><p class="muted">The map appears once the ranking loads.</p></div>
-        <figcaption id="value-map-readout" class="vm-readout" aria-live="polite"></figcaption>
-      </figure>
-
-      <div class="toolbar">
-        <div class="check">
-          <input id="include-live" type="checkbox" disabled aria-describedby="include-live-help">
-          <label for="include-live">Also rank other live models from OpenRouter (not reviewed: quality and speed not rated)</label>
-        </div>
-        <small id="include-live-help">Turns on once the live OpenRouter list has loaded.</small>
-      </div>
-
-      <div class="sub-head">
-        <h3>Comparison table</h3>
-        <p class="muted">Scores are 0 to 100. Factor columns show each factor's score before weighting. * means that figure is not verified.</p>
-      </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table">
-        <table class="compare">
-          <thead>
-            <tr>
-              <th scope="col">Rank</th><th scope="col">Model</th><th scope="col">Score</th>
-              <th scope="col">Cost</th><th scope="col">Quality</th><th scope="col">Speed</th><th scope="col">Context fit</th><th scope="col">Privacy</th>
-              <th scope="col">Monthly cost</th><th scope="col">Price in / out per 1M</th><th scope="col">Context</th><th scope="col">Data</th>
-            </tr>
-          </thead>
-          <tbody id="compare-body">
-            <tr class="placeholder"><td colspan="12">Loading rankings...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <section id="h2h" class="h2h" aria-labelledby="h2h-h" tabindex="-1" hidden>
-        <div class="sub-head">
-          <h3 id="h2h-h">Head to head</h3>
-          <p id="h2h-lede" class="muted">The models you picked with Compare. The better figure in each row is marked.</p>
-        </div>
-        <div class="h2h-wrap" tabindex="0" role="region" aria-labelledby="h2h-h">
-          <table class="h2h-table" id="h2h-table"></table>
-        </div>
-        <div class="row h2h-actions">
-          <button type="button" id="h2h-ask" class="btn primary">Ask the first two side by side</button>
-          <button type="button" id="h2h-clear" class="btn">Clear the comparison</button>
-        </div>
-      </section>
-
-      <div class="sub-head">
-        <h3>Model cards</h3>
-        <p id="cards-lede" class="muted">Ranked models, with their reasons, trade-offs, capabilities, source, and data status.</p>
-      </div>
-      <div id="cards" class="cards"></div>
-      <div class="cards-more">
-        <button type="button" id="cards-toggle" class="btn" aria-controls="cards" aria-expanded="false" hidden>Show every model card</button>
-      </div>
-
-      <div class="sub-head">
-        <h3>Excluded by hard constraints</h3>
-        <p id="excluded-summary" class="muted" aria-live="polite"></p>
-      </div>
-      <ul id="excluded" class="excluded"></ul>
     </section>
 
     <section id="chat" class="block" aria-labelledby="chat-h" tabindex="-1">
       <div class="block-head">
-        <h2 id="chat-h"><span class="sec-num">3.</span> Ask a model</h2>
+        <h2 id="chat-h">Tryouts: ask a model</h2>
         <p class="block-lede">Try a model on your own question before you commit to it. Chat with one model, or send one question to two models and read the answers side by side. Uses your own OpenRouter key, or a local Ollama model with no key.</p>
       </div>
       <div class="chat-layout">
@@ -542,7 +548,7 @@
 
     <section id="playbook" class="block" aria-labelledby="playbook-h">
       <div class="block-head">
-        <h2 id="playbook-h"><span class="sec-num">4.</span> What to use when</h2>
+        <h2 id="playbook-h">Playbook: what to use when</h2>
         <p class="block-lede">Rules you can apply without the ranker. Start at the top and stop at the first rule that matches.</p>
       </div>
       <ol class="rules numbered">
@@ -560,13 +566,13 @@
 
     <section id="market" class="block" aria-labelledby="market-h">
       <div class="block-head">
-        <h2 id="market-h"><span class="sec-num">5.</span> Market watch</h2>
-        <p class="block-lede">New models, price moves since the catalog snapshot, and announced retirements, each checked against the profile above.</p>
+        <h2 id="market-h">Transaction wire</h2>
+        <p class="block-lede">New models, price moves since the catalog snapshot, and announced retirements, each checked against your needs sheet.</p>
         <p id="market-source" class="muted small-print">Loading the model list...</p>
       </div>
       <div class="market-grid">
         <article class="market-col panel" aria-labelledby="mw-fresh-h">
-          <h3 id="mw-fresh-h">New in the last <span id="mw-days">30</span> days <span id="mw-fresh-count" class="mw-count"></span></h3>
+          <h3 id="mw-fresh-h"><span>New, last <span id="mw-days">30</span> days</span> <span id="mw-fresh-count" class="mw-count"></span></h3>
           <ol id="mw-fresh" class="mw-list"></ol>
           <button type="button" id="mw-fresh-more" class="btn btn-small mw-more" aria-expanded="false" hidden>Show all</button>
           <div id="mw-fresh-note" class="mw-note" hidden>
@@ -575,11 +581,11 @@
           </div>
         </article>
         <article class="market-col panel" aria-labelledby="mw-moves-h">
-          <h3 id="mw-moves-h">Price changes since the snapshot <span id="mw-moves-count" class="mw-count"></span></h3>
+          <h3 id="mw-moves-h"><span>Price moves</span> <span id="mw-moves-count" class="mw-count"></span></h3>
           <ol id="mw-moves" class="mw-list"></ol>
         </article>
         <article class="market-col panel" aria-labelledby="mw-retire-h">
-          <h3 id="mw-retire-h">Retiring <span id="mw-retire-count" class="mw-count"></span></h3>
+          <h3 id="mw-retire-h"><span>Retiring</span> <span id="mw-retire-count" class="mw-count"></span></h3>
           <ol id="mw-retire" class="mw-list"></ol>
           <button type="button" id="mw-retire-more" class="btn btn-small mw-more" aria-expanded="false" hidden>Show all</button>
         </article>
@@ -588,7 +594,8 @@
 
     <section id="switch" class="block" aria-labelledby="switch-h">
       <div class="block-head">
-        <h2 id="switch-h"><span class="sec-num">6.</span> Switch triggers: when to reconsider your pick</h2>
+        <h2 id="switch-h">When to switch</h2>
+        <p class="block-lede">Signs it is time to reconsider your pick, and a check of the model you use today against this board.</p>
       </div>
       <div class="switch-layout">
         <ul class="rules ticks">
@@ -611,7 +618,8 @@
 
     <section id="about" class="block" aria-labelledby="about-h">
       <div class="block-head">
-        <h2 id="about-h"><span class="sec-num">7.</span> About the data, and what this app does not do</h2>
+        <h2 id="about-h">About the data</h2>
+        <p class="block-lede">Where every figure comes from, and what this app does not do.</p>
       </div>
       <ul class="rules ticks about">
         <li>The bundled catalog is dated <strong id="catalog-date">(loading)</strong>. Prices and context windows for most models come from OpenRouter's public model list on that date. Buying direct from a provider can cost a different amount.</li>
@@ -645,7 +653,7 @@
 
   <footer class="site">
     <div class="wrap">
-      <p>Model Scout v2. Ranking logic and data live in <a href="app.js">app.js</a> and <a href="catalog.json">catalog.json</a>. Always confirm prices on the provider's page before you commit.</p>
+      <p>Model Scout. Ranking logic and data live in <a href="app.js">app.js</a> and <a href="catalog.json">catalog.json</a>. Always confirm prices on the provider's page before you commit.</p>
     </div>
   </footer>
 
@@ -654,6 +662,6 @@
   <script type="application/json" id="embedded-catalog">
 {"catalog_date":"2026-11-14","stale_after_days":90,"notes":["Prices are USD per million tokens. For models with an openrouter_id, prices and context windows are OpenRouter's listed figures on the snapshot date; buying direct from the provider may differ.","For open-weight models the OpenRouter price is what a hosting provider charges. Running the model yourself has no per-token fee but costs hardware and power.","quality_tier (1 to 5) and latency_class are editorial estimates based on each provider's own positioning of the model (flagship, mid-tier, small). They are not benchmark scores.","local_hardware is a rough guide from listed parameter counts: laptop, workstation (one strong GPU), server (multiple GPUs), cluster, or unknown."],"models":[{"id":"gpt-6-astra","model":"GPT-6 Astra","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-6-astra","context_window":1050000,"input_price_per_mtok":10,"output_price_per_mtok":50,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":5,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["OpenAI's flagship tier in the GPT-6 series","Long-horizon analysis, software engineering, deep research"],"limits":["Highest price tier in this catalog","Flagship models tend to respond slower than smaller tiers"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-6-astra"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":1,"batch_input_price_per_mtok":5,"batch_output_price_per_mtok":25,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-04","zdr":{"endpoints":2,"providers":["Azure"],"cheapest":"Azure","input_price_per_mtok":10,"output_price_per_mtok":50,"cache_read_price_per_mtok":1},"hosts":{"endpoints":8,"providers":["Amazon Bedrock","Azure","OpenAI"],"quantizations":[]}},{"id":"gpt-6.1-sol","model":"GPT-6.1 Sol","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-6.1-sol","context_window":1050000,"input_price_per_mtok":2,"output_price_per_mtok":10,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Positioned just below GPT-6 Astra","Agentic coding, computer use, document-heavy work"],"limits":["Hosted only","Not the top OpenAI tier"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-6.1-sol"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.1,"batch_input_price_per_mtok":1,"batch_output_price_per_mtok":5,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-29","zdr":{"endpoints":3,"providers":["Azure"],"cheapest":"Azure","input_price_per_mtok":2,"output_price_per_mtok":10,"cache_read_price_per_mtok":0.1},"hosts":{"endpoints":9,"providers":["Amazon Bedrock","Azure","OpenAI"],"quantizations":[]}},{"id":"gpt-6.1-terra","model":"GPT-6.1 Terra","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-6.1-terra","context_window":1050000,"input_price_per_mtok":1,"output_price_per_mtok":5,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Mid-tier GPT-6.1 model, priced below Sol","Everyday agentic, coding, and writing work; screenshot understanding"],"limits":["Hosted only","Below Sol and Astra on OpenAI's own positioning"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-6.1-terra"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.05,"batch_input_price_per_mtok":0.5,"batch_output_price_per_mtok":2.5,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-10-26","zdr":{"endpoints":3,"providers":["Azure"],"cheapest":"Azure","input_price_per_mtok":1,"output_price_per_mtok":5,"cache_read_price_per_mtok":0.05},"hosts":{"endpoints":7,"providers":["Amazon Bedrock","Azure","OpenAI"],"quantizations":[]}},{"id":"gpt-6-luna","model":"GPT-6 Luna","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-6-luna","context_window":1050000,"input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Fast, cost-efficient GPT-6 tier","High-volume chat, classification, lightweight agents"],"limits":["Hosted only","Small tier: expect weaker results on hard reasoning"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-6-luna"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.01,"batch_input_price_per_mtok":0.05,"batch_output_price_per_mtok":0.25,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-22","zdr":{"endpoints":3,"providers":["Azure"],"cheapest":"Azure","input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"cache_read_price_per_mtok":0.01},"hosts":{"endpoints":8,"providers":["Amazon Bedrock","Azure","OpenAI"],"quantizations":[]}},{"id":"gpt-oss-120b","model":"gpt-oss-120b","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-oss-120b","context_window":131072,"input_price_per_mtok":0.15,"output_price_per_mtok":0.6,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":3,"task_fit":["chat","code","rag","agentic"],"input_modalities":["text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights (Apache 2.0), can be self-hosted","Mixture-of-experts with about 5.1B active parameters"],"limits":["Text only","117B total parameters: needs a large GPU or a server to self-host","Older (2025) release"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-oss-120b"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.075,"batch_input_price_per_mtok":0.0296,"batch_output_price_per_mtok":0.136,"max_output_tokens":65536,"retires_on":null,"listed_on":"2025-08-05","zdr":{"endpoints":26,"providers":["AkashML","Amazon Bedrock","BaseTen","Cerebras","CoreWeave","Crusoe","DeepInfra","DekaLLM","DigitalOcean","Google","Groq","Io Net","Mancer 2","Near AI","Nebius","Parasail","PrimeIntellect","Sail Research","SambaNova","SiliconFlow","Together","Venice"],"cheapest":"PrimeIntellect","input_price_per_mtok":0.035,"output_price_per_mtok":0.075,"cache_read_price_per_mtok":0.031},"hosts":{"endpoints":26,"providers":["AkashML","Amazon Bedrock","BaseTen","Cerebras","CoreWeave","Crusoe","DeepInfra","DekaLLM","DigitalOcean","Google","Groq","Io Net","Mancer 2","Near AI","Nebius","Parasail","PrimeIntellect","Sail Research","SambaNova","SiliconFlow","Together","Venice"],"quantizations":["bf16","fp16","fp4","fp8","int4"]}},{"id":"gpt-oss-20b","model":"gpt-oss-20b","provider":"OpenAI","kind":"generation","openrouter_id":"openai/gpt-oss-20b","context_window":131072,"input_price_per_mtok":0.03,"output_price_per_mtok":0.13,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":2,"task_fit":["chat","code","rag","agentic"],"input_modalities":["text"],"open_weights":true,"local_hardware":"workstation","strengths":["Open weights (Apache 2.0)","Small enough (21B total, 3.6B active) for a strong workstation"],"limits":["Text only","Small model: limited on complex reasoning","Older (2025) release"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/openai/gpt-oss-20b"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.03,"batch_input_price_per_mtok":0.024,"batch_output_price_per_mtok":0.112,"max_output_tokens":117964,"retires_on":null,"listed_on":"2025-08-05","zdr":{"endpoints":10,"providers":["AkashML","Amazon Bedrock","CoreWeave","DeepInfra","DekaLLM","Groq","Parasail","PrimeIntellect","SiliconFlow"],"cheapest":"PrimeIntellect","input_price_per_mtok":0.03,"output_price_per_mtok":0.044,"cache_read_price_per_mtok":0.027},"hosts":{"endpoints":11,"providers":["AkashML","Amazon Bedrock","CoreWeave","Darkbloom","DeepInfra","DekaLLM","Groq","Parasail","PrimeIntellect","SiliconFlow"],"quantizations":["bf16","fp4","fp8"]}},{"id":"claude-fable-5.1","model":"Claude Fable 5.1","provider":"Anthropic","kind":"generation","openrouter_id":"anthropic/claude-fable-5.1","context_window":1000000,"input_price_per_mtok":10,"output_price_per_mtok":50,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":5,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Anthropic's top price tier in this catalog","Agentic coding, long-running workflows, long refactors"],"limits":["Highest price tier with GPT-6 Astra","Hosted only"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/anthropic/claude-fable-5.1"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.25,"batch_input_price_per_mtok":5,"batch_output_price_per_mtok":25,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-01","zdr":{"endpoints":0,"providers":[],"cheapest":null,"input_price_per_mtok":null,"output_price_per_mtok":null,"cache_read_price_per_mtok":null},"hosts":{"endpoints":5,"providers":["Amazon Bedrock","Anthropic","Azure","Google"],"quantizations":[]}},{"id":"claude-opus-5.5","model":"Claude Opus 5.5","provider":"Anthropic","kind":"generation","openrouter_id":"anthropic/claude-opus-5.5","context_window":1000000,"input_price_per_mtok":4,"output_price_per_mtok":20,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":5,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Anthropic flagship for demanding reasoning and coding","Multi-step changes in large codebases"],"limits":["Premium price","Hosted only"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/anthropic/claude-opus-5.5"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.2,"batch_input_price_per_mtok":2,"batch_output_price_per_mtok":10,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-22","zdr":{"endpoints":6,"providers":["Amazon Bedrock","Google"],"cheapest":"Amazon Bedrock","input_price_per_mtok":4,"output_price_per_mtok":20,"cache_read_price_per_mtok":0.2},"hosts":{"endpoints":11,"providers":["Amazon Bedrock","Anthropic","Azure","Claude Platform on AWS","Google"],"quantizations":[]}},{"id":"claude-sonnet-5.5","model":"Claude Sonnet 5.5","provider":"Anthropic","kind":"generation","openrouter_id":"anthropic/claude-sonnet-5.5","context_window":1000000,"input_price_per_mtok":2,"output_price_per_mtok":10,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Sonnet-class model for well-scoped everyday work","Building features, fixing bugs"],"limits":["Hosted only","Below Opus on Anthropic's own positioning"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/anthropic/claude-sonnet-5.5"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.1,"batch_input_price_per_mtok":1,"batch_output_price_per_mtok":5,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-09-28","zdr":{"endpoints":6,"providers":["Amazon Bedrock","Google"],"cheapest":"Google","input_price_per_mtok":2,"output_price_per_mtok":10,"cache_read_price_per_mtok":0.1},"hosts":{"endpoints":10,"providers":["Amazon Bedrock","Anthropic","Azure","Claude Platform on AWS","Google"],"quantizations":[]}},{"id":"claude-haiku-5.5","model":"Claude Haiku 5.5","provider":"Anthropic","kind":"generation","openrouter_id":"anthropic/claude-haiku-5.5","context_window":1000000,"input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Small, fast model for high-volume work","Summarization, subagents, browser use"],"limits":["Hosted only","Small tier: weaker on the hardest tasks"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/anthropic/claude-haiku-5.5"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.01,"batch_input_price_per_mtok":0.05,"batch_output_price_per_mtok":0.25,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-10-07","zdr":{"endpoints":6,"providers":["Amazon Bedrock","Google"],"cheapest":"Google","input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"cache_read_price_per_mtok":0.01},"hosts":{"endpoints":10,"providers":["Amazon Bedrock","Anthropic","Azure","Claude Platform on AWS","Google"],"quantizations":[]}},{"id":"gemini-4-argon","model":"Gemini 4 Argon","provider":"Google","kind":"generation","openrouter_id":"google/gemini-4-argon","context_window":1048576,"input_price_per_mtok":2,"output_price_per_mtok":10,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":5,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["audio","file","image","text","video"],"open_weights":false,"local_hardware":null,"strengths":["Google's flagship reasoning model","Accepts text, image, file, audio, and video input"],"limits":["Hosted only","Flagship price and latency"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemini-4-argon"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.1,"batch_input_price_per_mtok":1,"batch_output_price_per_mtok":5,"max_output_tokens":943718,"retires_on":null,"listed_on":"2026-10-13","zdr":{"endpoints":3,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":2,"output_price_per_mtok":10,"cache_read_price_per_mtok":0.1},"hosts":{"endpoints":6,"providers":["Google","Google AI Studio"],"quantizations":[]}},{"id":"gemini-3.8-flash","model":"Gemini 3.8 Flash","provider":"Google","kind":"generation","openrouter_id":"google/gemini-3.8-flash","context_window":1048576,"input_price_per_mtok":0.825,"output_price_per_mtok":4.125,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["audio","file","image","text","video"],"open_weights":false,"local_hardware":null,"strengths":["Google's most capable Flash model per Google","Multimodal input including audio and video"],"limits":["Hosted only","Flash tier, not the flagship"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemini-3.8-flash"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.0825,"batch_input_price_per_mtok":0.375,"batch_output_price_per_mtok":1.875,"max_output_tokens":65536,"retires_on":null,"listed_on":"2026-09-02","zdr":{"endpoints":4,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":0.375,"output_price_per_mtok":1.875,"cache_read_price_per_mtok":0.0375},"hosts":{"endpoints":7,"providers":["Google","Google AI Studio"],"quantizations":[]}},{"id":"gemini-3.5-flash-lite","model":"Gemini 3.5 Flash Lite","provider":"Google","kind":"generation","openrouter_id":"google/gemini-3.5-flash-lite","context_window":1048576,"input_price_per_mtok":0.3,"output_price_per_mtok":2.5,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":2,"task_fit":["chat","rag","vision","agentic"],"input_modalities":["audio","file","image","text","video"],"open_weights":false,"local_hardware":null,"strengths":["High-efficiency model for focused subagent tasks","Multimodal input including audio and video"],"limits":["Hosted only","Lite tier: not for hard reasoning"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemini-3.5-flash-lite"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.03,"batch_input_price_per_mtok":0.15,"batch_output_price_per_mtok":1.25,"max_output_tokens":65536,"retires_on":null,"listed_on":"2026-07-21","zdr":{"endpoints":5,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":0.15,"output_price_per_mtok":1.25,"cache_read_price_per_mtok":0.015},"hosts":{"endpoints":8,"providers":["Google","Google AI Studio"],"quantizations":[]}},{"id":"gemma-4-31b-it","model":"Gemma 4 31B","provider":"Google","kind":"generation","openrouter_id":"google/gemma-4-31b-it","context_window":262144,"input_price_per_mtok":0.2,"output_price_per_mtok":0.4,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text","video"],"open_weights":true,"local_hardware":"workstation","strengths":["Open weights, 30.7B dense, text and image input","Configurable thinking mode, function calling"],"limits":["Needs a capable GPU to self-host","Max output listed at 16K tokens on OpenRouter"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemma-4-31b-it"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":null,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":16384,"retires_on":null,"listed_on":"2026-04-02","zdr":{"endpoints":15,"providers":["CoreWeave","Crusoe","DeepInfra","DekaLLM","Modal","NextBit","Novita","Parasail","PrimeIntellect","SambaNova","SiliconFlow","Venice"],"cheapest":"CoreWeave","input_price_per_mtok":0.1,"output_price_per_mtok":0.34,"cache_read_price_per_mtok":0.1},"hosts":{"endpoints":18,"providers":["Chutes","CoreWeave","Crusoe","DeepInfra","DekaLLM","Friendli","KT","Modal","NextBit","Novita","Parasail","PrimeIntellect","SambaNova","SiliconFlow","Venice"],"quantizations":["bf16","fp4","fp8"]}},{"id":"gemma-4-26b-a4b-it","model":"Gemma 4 26B A4B","provider":"Google","kind":"generation","openrouter_id":"google/gemma-4-26b-a4b-it","context_window":262144,"input_price_per_mtok":0.0675,"output_price_per_mtok":0.225,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text","video"],"open_weights":true,"local_hardware":"workstation","strengths":["Open weights MoE: 25.2B total, 3.8B active per token","Cheap to run for its size"],"limits":["Needs a capable GPU to self-host","Smaller open model: weaker than frontier hosted models"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemma-4-26b-a4b-it"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.0375,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":235929,"retires_on":null,"listed_on":"2026-04-03","zdr":{"endpoints":14,"providers":["AkashML","Cloudflare","CoreWeave","DeepInfra","DekaLLM","Google","Io Net","Makora","NextBit","Novita","Parasail","PrimeIntellect","SiliconFlow","Venice"],"cheapest":"PrimeIntellect","input_price_per_mtok":0.032,"output_price_per_mtok":0.095,"cache_read_price_per_mtok":0.016},"hosts":{"endpoints":15,"providers":["AkashML","Cloudflare","CoreWeave","Darkbloom","DeepInfra","DekaLLM","Google","Io Net","Makora","NextBit","Novita","Parasail","PrimeIntellect","SiliconFlow","Venice"],"quantizations":["bf16","fp4","fp8"]}},{"id":"llama-4-maverick","model":"Llama 4 Maverick","provider":"Meta","kind":"generation","openrouter_id":"meta-llama/llama-4-maverick","context_window":524288,"input_price_per_mtok":0.35,"output_price_per_mtok":1,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":3,"task_fit":["chat","rag","vision"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights MoE, 17B active parameters, 128 experts","Text and image input"],"limits":["Large total size: server-class hardware to self-host","2025 release, older than most of this catalog"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/meta-llama/llama-4-maverick"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":0.17,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":32768,"retires_on":null,"listed_on":"2025-04-05","zdr":{"endpoints":2,"providers":["Google","Parasail"],"cheapest":"Parasail","input_price_per_mtok":0.35,"output_price_per_mtok":1,"cache_read_price_per_mtok":0.17},"hosts":{"endpoints":2,"providers":["Google","Parasail"],"quantizations":["fp8"]}},{"id":"llama-4-scout","model":"Llama 4 Scout","provider":"Meta","kind":"generation","openrouter_id":"meta-llama/llama-4-scout","context_window":1310720,"input_price_per_mtok":0.1,"output_price_per_mtok":0.3,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":2,"task_fit":["chat","rag","vision"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights MoE, 17B active of 109B total","Very long listed context (1.3M tokens)"],"limits":["109B total parameters: server-class hardware to self-host","2025 release"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/meta-llama/llama-4-scout"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":null,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":16384,"retires_on":null,"listed_on":"2025-04-05","zdr":{"endpoints":4,"providers":["DeepInfra","Google"],"cheapest":"DeepInfra","input_price_per_mtok":0.08,"output_price_per_mtok":0.24,"cache_read_price_per_mtok":null},"hosts":{"endpoints":4,"providers":["DeepInfra","Google"],"quantizations":["fp8"]}},{"id":"llama-3.3-70b-instruct","model":"Llama 3.3 70B Instruct","provider":"Meta","kind":"generation","openrouter_id":"meta-llama/llama-3.3-70b-instruct","context_window":131072,"input_price_per_mtok":0.71,"output_price_per_mtok":0.71,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":2,"task_fit":["chat","rag"],"input_modalities":["text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights, widely supported by hosting tools","Multilingual"],"limits":["Text only","70B dense: needs a large GPU","2024 release"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/meta-llama/llama-3.3-70b-instruct"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":0.71,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":115200,"retires_on":null,"listed_on":"2024-12-06","zdr":{"endpoints":9,"providers":["AkashML","Cloudflare","CoreWeave","DeepInfra","Google","Groq","Parasail","SambaNova"],"cheapest":"DeepInfra","input_price_per_mtok":0.1,"output_price_per_mtok":0.32,"cache_read_price_per_mtok":null},"hosts":{"endpoints":9,"providers":["AkashML","Cloudflare","CoreWeave","DeepInfra","Google","Groq","Parasail","SambaNova"],"quantizations":["fp16","fp8"]}},{"id":"llama-3.1-8b-instruct","model":"Llama 3.1 8B Instruct","provider":"Meta","kind":"generation","openrouter_id":"meta-llama/llama-3.1-8b-instruct","context_window":131072,"input_price_per_mtok":0.02,"output_price_per_mtok":0.04,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":1,"task_fit":["chat","rag"],"input_modalities":["text"],"open_weights":true,"local_hardware":"laptop","strengths":["Open weights, runs on a laptop with quantization","Very cheap when hosted"],"limits":["Text only","Small, 2024-era model: basic tasks only"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/meta-llama/llama-3.1-8b-instruct"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":null,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":16384,"retires_on":null,"listed_on":"2024-07-23","zdr":{"endpoints":4,"providers":["Cloudflare","CoreWeave","DeepInfra","Groq"],"cheapest":"DeepInfra","input_price_per_mtok":0.02,"output_price_per_mtok":0.04,"cache_read_price_per_mtok":null},"hosts":{"endpoints":4,"providers":["Cloudflare","CoreWeave","DeepInfra","Groq"],"quantizations":["bf16","fp8"]}},{"id":"mistral-large-4-0","model":"Mistral Large 4","provider":"Mistral","kind":"generation","openrouter_id":"mistralai/mistral-large-4-0","context_window":1048576,"input_price_per_mtok":0.7,"output_price_per_mtok":2.1,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"cluster","strengths":["Mistral's frontier multimodal model","Reasoning, coding, agentic work"],"limits":["About 1T total parameters per its Hugging Face id: impractical to self-host for most teams"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/mistralai/mistral-large-4-0"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.07,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":262144,"retires_on":null,"listed_on":"2026-10-06","zdr":{"endpoints":2,"providers":["Mistral"],"cheapest":"Mistral","input_price_per_mtok":0.7,"output_price_per_mtok":2.1,"cache_read_price_per_mtok":0.07},"hosts":{"endpoints":2,"providers":["Mistral"],"quantizations":[]}},{"id":"mistral-small-2603","model":"Mistral Small 4","provider":"Mistral","kind":"generation","openrouter_id":"mistralai/mistral-small-2603","context_window":262144,"input_price_per_mtok":0.15,"output_price_per_mtok":0.6,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights (Mistral Small 4, 119B per its Hugging Face id)","Combines reasoning and general chat"],"limits":["119B total parameters: server-class hardware to self-host"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/mistralai/mistral-small-2603"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.015,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":209715,"retires_on":null,"listed_on":"2026-03-16","zdr":{"endpoints":3,"providers":["Mistral"],"cheapest":"Mistral","input_price_per_mtok":0.15,"output_price_per_mtok":0.6,"cache_read_price_per_mtok":0.015},"hosts":{"endpoints":3,"providers":["Mistral"],"quantizations":[]}},{"id":"ministral-8b-2512","model":"Ministral 3 8B 2512","provider":"Mistral","kind":"generation","openrouter_id":"mistralai/ministral-8b-2512","context_window":262144,"input_price_per_mtok":0.15,"output_price_per_mtok":0.15,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":1,"task_fit":["chat","rag","vision"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"laptop","strengths":["Open weights, small 8B model with vision","Flat low price"],"limits":["Small model: basic tasks only"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/mistralai/ministral-8b-2512"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":0.015,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":209715,"retires_on":null,"listed_on":"2025-12-02","zdr":{"endpoints":2,"providers":["Mistral"],"cheapest":"Mistral","input_price_per_mtok":0.15,"output_price_per_mtok":0.15,"cache_read_price_per_mtok":0.015},"hosts":{"endpoints":2,"providers":["Mistral"],"quantizations":[]}},{"id":"devstral-2512","model":"Devstral 2 2512","provider":"Mistral","kind":"generation","openrouter_id":"mistralai/devstral-2512","context_window":262144,"input_price_per_mtok":0.4,"output_price_per_mtok":2,"price_status":"verified","unverified_fields":[],"latency_class":"medium","quality_tier":3,"task_fit":["code","agentic"],"input_modalities":["file","text"],"open_weights":true,"local_hardware":"server","strengths":["Open weights 123B dense model specialized for agentic coding","256K context per Mistral"],"limits":["Coding specialist: not a general chat pick","123B dense: large GPU server to self-host","No image input"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/mistralai/devstral-2512"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":0.04,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":209715,"retires_on":null,"listed_on":"2025-12-09","zdr":{"endpoints":1,"providers":["Mistral"],"cheapest":"Mistral","input_price_per_mtok":0.4,"output_price_per_mtok":2,"cache_read_price_per_mtok":0.04},"hosts":{"endpoints":1,"providers":["Mistral"],"quantizations":[]}},{"id":"deepseek-v4.1-flash","model":"DeepSeek V4.1 Flash","provider":"DeepSeek","kind":"generation","openrouter_id":"deepseek/deepseek-v4.1-flash","context_window":1048576,"input_price_per_mtok":0.0507,"output_price_per_mtok":0.2028,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text"],"open_weights":true,"local_hardware":"unknown","strengths":["Open weights sparse MoE","Very low listed price for a 1M context model"],"limits":["Total parameter count not listed in the source: self-hosting needs unknown"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/deepseek/deepseek-v4.1-flash"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.001,"batch_input_price_per_mtok":0.112,"batch_output_price_per_mtok":0.336,"max_output_tokens":393216,"retires_on":null,"listed_on":"2026-09-10","zdr":{"endpoints":32,"providers":["BaseTen","Cohere","CoreWeave","Crusoe","DeepInfra","DigitalOcean","Fireworks","Google","InferenceNet","Makora","Mancer 2","Modal","Morph","Novita","OpenInference","Parasail","Reka","Relace","River","SiliconFlow","Together","Venice","Wafer"],"cheapest":"DeepInfra","input_price_per_mtok":0.112,"output_price_per_mtok":0.336,"cache_read_price_per_mtok":0.0034},"hosts":{"endpoints":37,"providers":["Alibaba","AtlasCloud","Baidu","BaseTen","Cohere","CoreWeave","Crusoe","DeepInfra","DigitalOcean","Fireworks","GMICloud","Google","InferenceNet","Makora","Mancer 2","Modal","Morph","Novita","OpenInference","Parasail","Reka","Relace","River","SiliconFlow","StreamLake","Together","Venice","Wafer"],"quantizations":["fp4","fp8","mxfp4"]}},{"id":"deepseek-v4-pro","model":"DeepSeek V4 Pro 0423","provider":"DeepSeek","kind":"generation","openrouter_id":"deepseek/deepseek-v4-pro","context_window":1048576,"input_price_per_mtok":0.9,"output_price_per_mtok":1.5,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":4,"task_fit":["chat","code","rag","agentic"],"input_modalities":["text"],"open_weights":true,"local_hardware":"cluster","strengths":["Open weights MoE, 1.6T total and 49B active parameters","Advanced reasoning and coding"],"limits":["Text only","1.6T parameters: cluster-class hardware to self-host"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/deepseek/deepseek-v4-pro"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.25,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":393216,"retires_on":null,"listed_on":"2026-04-24","zdr":{"endpoints":7,"providers":["Azure","DeepInfra","DigitalOcean","Novita","Relace","SiliconFlow","Venice"],"cheapest":"Relace","input_price_per_mtok":0.9,"output_price_per_mtok":1.5,"cache_read_price_per_mtok":0.25},"hosts":{"endpoints":13,"providers":["Alibaba","AtlasCloud","Azure","Baidu","DeepInfra","DigitalOcean","GMICloud","Novita","Relace","SiliconFlow","StreamLake","Venice"],"quantizations":["fp4","fp8"]}},{"id":"grok-4.7","model":"Grok 4.7","provider":"xAI","kind":"generation","openrouter_id":"x-ai/grok-4.7","context_window":500000,"input_price_per_mtok":2,"output_price_per_mtok":6,"price_status":"verified","unverified_fields":[],"latency_class":"slow","quality_tier":5,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["xAI flagship for coding, agentic tasks, knowledge work"],"limits":["Hosted only","Context listed at 500K, shorter than several peers"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/x-ai/grok-4.7"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.5,"batch_input_price_per_mtok":1.6,"batch_output_price_per_mtok":4.8,"max_output_tokens":450000,"retires_on":null,"listed_on":"2026-09-21","zdr":{"endpoints":4,"providers":["Amazon Bedrock","xAI"],"cheapest":"Amazon Bedrock","input_price_per_mtok":2,"output_price_per_mtok":6,"cache_read_price_per_mtok":0.5},"hosts":{"endpoints":6,"providers":["Amazon Bedrock","xAI"],"quantizations":[]}},{"id":"grok-4.20","model":"Grok 4.20","provider":"xAI","kind":"generation","openrouter_id":"x-ai/grok-4.20","context_window":2000000,"input_price_per_mtok":1.25,"output_price_per_mtok":2.5,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":4,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["file","image","text"],"open_weights":false,"local_hardware":null,"strengths":["Reasoning model positioned for speed and tool calling","Longest listed context in this catalog (2M tokens)"],"limits":["Hosted only","Older than Grok 4.7"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/x-ai/grok-4.20"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.2,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":1800000,"retires_on":null,"listed_on":"2026-03-31","zdr":{"endpoints":2,"providers":["xAI"],"cheapest":"xAI","input_price_per_mtok":1.25,"output_price_per_mtok":2.5,"cache_read_price_per_mtok":0.2},"hosts":{"endpoints":4,"providers":["xAI"],"quantizations":[]}},{"id":"qwen3.6-35b-a3b","model":"Qwen3.6 35B A3B","provider":"Alibaba Qwen","kind":"generation","openrouter_id":"qwen/qwen3.6-35b-a3b","context_window":262144,"input_price_per_mtok":0.1,"output_price_per_mtok":0.9,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":3,"task_fit":["chat","code","rag","vision","agentic"],"input_modalities":["image","text","video"],"open_weights":true,"local_hardware":"workstation","strengths":["Open weights MoE: 35B total, 3B active","Text, image, and video input"],"limits":["Needs a capable GPU to self-host"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/qwen/qwen3.6-35b-a3b"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.025,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":235929,"retires_on":null,"listed_on":"2026-04-27","zdr":{"endpoints":8,"providers":["AkashML","CoreWeave","DeepInfra","DekaLLM","Parasail","PrimeIntellect","SiliconFlow","Venice"],"cheapest":"PrimeIntellect","input_price_per_mtok":0.011,"output_price_per_mtok":0.101,"cache_read_price_per_mtok":0.01},"hosts":{"endpoints":10,"providers":["AkashML","AtlasCloud","CoreWeave","Darkbloom","DeepInfra","DekaLLM","Parasail","PrimeIntellect","SiliconFlow","Venice"],"quantizations":["fp4","fp8"]}},{"id":"qwen3-coder-30b-a3b-instruct","model":"Qwen3 Coder 30B A3B Instruct","provider":"Alibaba Qwen","kind":"generation","openrouter_id":"qwen/qwen3-coder-30b-a3b-instruct","context_window":262144,"input_price_per_mtok":0.15,"output_price_per_mtok":0.6,"price_status":"verified","unverified_fields":[],"latency_class":"fast","quality_tier":2,"task_fit":["code","agentic"],"input_modalities":["text"],"open_weights":true,"local_hardware":"workstation","strengths":["Open weights coding model, 30.5B total MoE","Repository-scale code understanding, tool use"],"limits":["Text only","Coding specialist","2025 release"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/qwen/qwen3-coder-30b-a3b-instruct"},"last_verified":"2026-11-14","capabilities":{"tools":true,"json":true,"reasoning":false},"cache_read_price_per_mtok":null,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":235929,"retires_on":null,"listed_on":"2025-07-31","zdr":{"endpoints":2,"providers":["Amazon Bedrock","SiliconFlow"],"cheapest":"SiliconFlow","input_price_per_mtok":0.07,"output_price_per_mtok":0.28,"cache_read_price_per_mtok":null},"hosts":{"endpoints":2,"providers":["Amazon Bedrock","SiliconFlow"],"quantizations":["fp8"]}},{"id":"text-embedding-3-small","model":"text-embedding-3-small","provider":"OpenAI","kind":"embedding","openrouter_id":null,"context_window":8191,"input_price_per_mtok":0.02,"output_price_per_mtok":0,"price_status":"verified","unverified_fields":["context_window"],"latency_class":"fast","quality_tier":2,"task_fit":["embeddings"],"input_modalities":["text"],"open_weights":false,"local_hardware":null,"strengths":["Very cheap hosted embeddings","Simple default for semantic search"],"limits":["Hosted only","Context limit (8,191 tokens) is last known, not re-checked for this release","Embeddings produce no output tokens"],"source":{"name":"OpenAI API pricing page, checked 2026-11-02","url":"https://developers.openai.com/api/docs/pricing"},"last_verified":"2026-11-02"},{"id":"text-embedding-3-large","model":"text-embedding-3-large","provider":"OpenAI","kind":"embedding","openrouter_id":null,"context_window":8191,"input_price_per_mtok":0.13,"output_price_per_mtok":0,"price_status":"verified","unverified_fields":["context_window"],"latency_class":"fast","quality_tier":3,"task_fit":["embeddings"],"input_modalities":["text"],"open_weights":false,"local_hardware":null,"strengths":["OpenAI's larger embedding model","Higher-dimension vectors than the small model"],"limits":["Hosted only","Context limit (8,191 tokens) is last known, not re-checked for this release"],"source":{"name":"OpenAI API pricing page, checked 2026-11-02","url":"https://developers.openai.com/api/docs/pricing"},"last_verified":"2026-11-02"},{"id":"nomic-embed-text-v1.5","model":"nomic-embed-text-v1.5","provider":"Nomic AI","kind":"embedding","openrouter_id":null,"context_window":8192,"input_price_per_mtok":0,"output_price_per_mtok":0,"price_status":"self-hosted","unverified_fields":[],"latency_class":"fast","quality_tier":2,"task_fit":["embeddings"],"input_modalities":["text"],"open_weights":true,"local_hardware":"laptop","strengths":["Open weights (Apache 2.0), runs on a laptop","Resizable (Matryoshka) embeddings"],"limits":["No per-token price: you pay for your own hardware","Text only"],"source":{"name":"Hugging Face model card and config.json (n_positions 8192, license apache-2.0), checked 2026-11-02","url":"https://huggingface.co/nomic-ai/nomic-embed-text-v1.5"},"last_verified":"2026-11-02"},{"kind":"generation","price_status":"verified","unverified_fields":[],"input_price_per_mtok":8,"output_price_per_mtok":40,"context_window":1000000,"open_weights":false,"local_hardware":null,"task_fit":["chat","code","rag","vision","agentic"],"last_verified":"2026-11-14","id":"claude-fable-5.2","model":"Claude Fable 5.2","provider":"Anthropic","openrouter_id":"anthropic/claude-fable-5.2","latency_class":"slow","quality_tier":5,"input_modalities":["file","image","text"],"strengths":["Anthropic's most capable model for the most demanding technical work, per Anthropic","Gains over Fable 5.1 in coding, reasoning, and vision, per Anthropic"],"limits":["Hosted only","Flagship price and latency"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/anthropic/claude-fable-5.2"},"capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.2,"batch_input_price_per_mtok":4,"batch_output_price_per_mtok":20,"max_output_tokens":128000,"retires_on":null,"listed_on":"2026-11-09","zdr":{"endpoints":0,"providers":[],"cheapest":null,"input_price_per_mtok":null,"output_price_per_mtok":null,"cache_read_price_per_mtok":null},"hosts":{"endpoints":5,"providers":["Amazon Bedrock","Anthropic","Azure","Google"],"quantizations":[]}},{"kind":"generation","price_status":"verified","unverified_fields":[],"input_price_per_mtok":2,"output_price_per_mtok":10,"context_window":1048576,"open_weights":false,"local_hardware":null,"task_fit":["chat","code","rag","vision","agentic"],"last_verified":"2026-11-14","id":"gemini-4-carbon","model":"Gemini 4 Carbon","provider":"Google","openrouter_id":"google/gemini-4-carbon","latency_class":"slow","quality_tier":5,"input_modalities":["audio","file","image","text","video"],"strengths":["A frontier Gemini 4 model for coding, agentic, and complex reasoning work, per Google","Accepts text, image, file, audio, and video input"],"limits":["Hosted only","Flagship price and latency"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemini-4-carbon"},"capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.1,"batch_input_price_per_mtok":1,"batch_output_price_per_mtok":5,"max_output_tokens":943718,"retires_on":null,"listed_on":"2026-11-10","zdr":{"endpoints":4,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":2,"output_price_per_mtok":10,"cache_read_price_per_mtok":0.1},"hosts":{"endpoints":7,"providers":["Google","Google AI Studio"],"quantizations":[]}},{"kind":"generation","price_status":"verified","unverified_fields":[],"input_price_per_mtok":1.5,"output_price_per_mtok":7.5,"context_window":1048576,"open_weights":false,"local_hardware":null,"task_fit":["chat","code","rag","vision","agentic"],"last_verified":"2026-11-14","id":"gemini-4-hydrogen","model":"Gemini 4 Hydrogen","provider":"Google","openrouter_id":"google/gemini-4-hydrogen","latency_class":"fast","quality_tier":4,"input_modalities":["audio","file","image","text","video"],"strengths":["High-efficiency workhorse of the Gemini 4 family, per Google","Built for high-throughput agentic work and coding at lower cost and latency"],"limits":["Hosted only","Workhorse tier, not the Gemini 4 flagship"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/google/gemini-4-hydrogen"},"capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.075,"batch_input_price_per_mtok":0.75,"batch_output_price_per_mtok":3.75,"max_output_tokens":943718,"retires_on":null,"listed_on":"2026-11-12","zdr":{"endpoints":4,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":1.5,"output_price_per_mtok":7.5,"cache_read_price_per_mtok":0.075},"hosts":{"endpoints":7,"providers":["Google","Google AI Studio"],"quantizations":[]}},{"kind":"generation","price_status":"verified","unverified_fields":[],"input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"context_window":1048576,"open_weights":false,"local_hardware":null,"task_fit":["chat","code","rag","vision","agentic"],"last_verified":"2026-11-14","id":"muse-ember","model":"Muse Ember","provider":"Meta","openrouter_id":"meta/muse-ember","latency_class":"fast","quality_tier":3,"input_modalities":["audio","file","image","text","video"],"strengths":["Meta's smallest and most efficient model, per Meta","Built for repeated agent work: tool calls, coding subtasks, routing"],"limits":["Hosted only: no downloadable weights listed","Small tier: weaker on the hardest tasks"],"source":{"name":"OpenRouter public models API (https://openrouter.ai/api/v1/models), snapshot 2026-11-14","url":"https://openrouter.ai/meta/muse-ember"},"capabilities":{"tools":true,"json":true,"reasoning":true},"cache_read_price_per_mtok":0.004,"batch_input_price_per_mtok":null,"batch_output_price_per_mtok":null,"max_output_tokens":943718,"retires_on":null,"listed_on":"2026-11-09","zdr":{"endpoints":1,"providers":["Google"],"cheapest":"Google","input_price_per_mtok":0.1,"output_price_per_mtok":0.5,"cache_read_price_per_mtok":0.004},"hosts":{"endpoints":2,"providers":["Google","Meta"],"quantizations":[]}}],"zdr_snapshot":"2026-11-14","hosts_snapshot":"2026-11-14"}
   </script>
-  <script src="app.js?v=96f3e63d2d"></script>
+  <script src="app.js?v=0bebba6392"></script>
 </body>
 </html>

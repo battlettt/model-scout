@@ -2257,7 +2257,7 @@
     }
     $("weights-edit").setAttribute("aria-pressed", String(editing));
     $("weights-reset").hidden = !custom;
-    $("weights-h").textContent = custom ? "Your weights, set by hand" : "How your profile weights each factor";
+    $("weights-h").textContent = custom ? "Team priorities, set by hand" : "Team priorities";
     $("weights-note").textContent = custom ? CUSTOM_NOTE : WEIGHTS_NOTE;
   }
 
@@ -2278,7 +2278,7 @@
       return '<li class="tip' + (i === 0 ? " is-nearest" : "") + '">' +
         '<p class="tip-move"><span class="tip-factor">' + esc(label.charAt(0).toUpperCase() + label.slice(1)) + "</span> " +
           (r.dir === "up" ? "rises" : "falls") + " from " + shareLabel(r.f.share, r.tip.share) + " to <strong>" + shareLabel(r.tip.share, r.f.share) + "</strong></p>" +
-        '<p class="tip-who"><a href="#card-' + esc(r.tip.model.id) + '">' + esc(r.tip.model.model) + "</a> comes first</p>" +
+        '<p class="tip-who"><a href="#card-' + esc(r.tip.model.id) + '">' + esc(r.tip.model.model) + "</a> would go first</p>" +
         '<button type="button" class="btn btn-small tip-try" data-tip-key="' + r.f.key + '" data-tip-dir="' + r.dir + '" aria-label="Try it: set ' +
           esc(label) + " to " + shareLabel(r.tip.share, r.f.share) + ", where " + esc(r.tip.model.model) + ' comes first">Try it</button></li>';
     }).join("");
@@ -2404,34 +2404,41 @@
     return pct(x) + "%";
   }
 
-  /** The robustness check under the top pick: a verdict, one sentence, and a bar of who wins how often. */
+  /** The robustness check under the top pick, read as mock drafts: each of the reruns is one draft,
+      and the tally shows one square per draft, colored by the model taken first. Counts are exact (wins / samples). */
   function confidenceHtml(rb, top) {
     if (!rb) return "";
     var ru = rb.runnerUp, n = rb.samples, text;
+    function count(share) { return Math.round(share * n); }
     var rivals = rb.shares.filter(function (s) { return s.model.id !== top.model.id; });
     if (rb.verdict === "tie") {
       text = "Ties " + ru.model.model + " on every factor, so no weighting separates them. It is listed first only because it costs less per month, or sorts first by name.";
-    } else {
-      text = "Stays first in " + fmtShare(rb.topShare) + " of " + n + " reruns, with each factor's weight scaled at random between half and double.";
-      if (rivals.length) text += " Most frequent rival: " + rivals[0].model.model + " (" + fmtShare(rivals[0].share) + ").";
-      else text += " No rival comes first in any rerun.";
-      if (ru && ru.dominated) text += " It matches or beats " + ru.model.model + " on every factor.";
+      return '<div class="confidence" data-verdict="tie">' +
+        '<p class="conf-head"><span class="figure-label">Mock drafts</span><span class="conf-verdict">' + CONFIDENCE_LABEL.tie + "</span></p>" +
+        '<p class="conf-text">' + esc(text) + "</p></div>";
     }
-    var segs = rb.shares.slice(0, 5).map(function (s) {
-      var me = s.model.id === top.model.id;
-      return '<span class="conf-seg' + (me ? " is-top" : "") + '" style="flex-grow:' + Math.max(s.share, 0.01).toFixed(3) + '" title="' + esc(s.model.model + ": " + fmtShare(s.share)) + '"></span>';
-    }).join("");
-    var legend = rb.shares.slice(0, 3).map(function (s) {
-      return "<li" + (s.model.id === top.model.id ? ' class="is-top"' : "") + "><span>" + esc(s.model.model) + "</span><span>" + fmtShare(s.share) + "</span></li>";
-    }).join("");
+    text = "Each mock draft reruns the ranking with every factor's weight scaled at random between half and double.";
+    if (rivals.length) text += " Taken first most often otherwise: " + rivals[0].model.model + ", in " + count(rivals[0].share) + ".";
+    else text += " No other model goes first in any of them.";
+    if (ru && ru.dominated) text += " It matches or beats " + ru.model.model + " on every factor.";
+    var groups = [{ model: top.model, n: count(rb.topShare), cls: "is-top" }];
+    rivals.forEach(function (s, i) { groups.push({ model: s.model, n: count(s.share), cls: i === 0 ? "r1" : i === 1 ? "r2" : "" }); });
+    var cells = groups.map(function (g) { return new Array(g.n + 1).join('<span' + (g.cls ? ' class="' + g.cls + '"' : "") + "></span>"); }).join("");
+    var legend = groups.slice(0, 3).map(function (g) {
+      return "<li" + (g.cls ? ' class="' + g.cls + '"' : "") + "><span>" + esc(g.model.model) + "</span><span>" + g.n + "</span></li>";
+    });
+    var others = groups.slice(3).reduce(function (a, g) { return a + g.n; }, 0);
+    if (others) legend.push("<li><span>" + (groups.length - 3) + " others</span><span>" + others + "</span></li>");
     return '<div class="confidence" data-verdict="' + rb.verdict + '">' +
-      '<p class="conf-head"><span class="figure-label">Confidence</span><span class="conf-verdict">' + CONFIDENCE_LABEL[rb.verdict] + "</span></p>" +
-      (rb.verdict === "tie" ? "" : '<div class="conf-bar" aria-hidden="true">' + segs + "</div>" +
-        '<ul class="conf-legend" aria-label="Share of reruns each model wins">' + legend + "</ul>") +
+      '<p class="conf-head"><span class="figure-label">Mock drafts</span><span class="conf-verdict">' + CONFIDENCE_LABEL[rb.verdict] + "</span></p>" +
+      '<p class="conf-count">Taken first in <b>' + count(rb.topShare) + "</b> of " + n + " mock drafts</p>" +
+      '<div class="mock-grid" aria-hidden="true">' + cells + "</div>" +
+      '<ul class="conf-legend" aria-label="Mock drafts each model is taken first in">' + legend.join("") + "</ul>" +
       '<p class="conf-text">' + esc(text) + "</p></div>";
   }
 
-  var BEST_FLAG = '<span class="best-flag"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5l1.9 4.1 4.5.5-3.4 3 1 4.4L8 11.3 4 13.5l1-4.4-3.4-3 4.5-.5z"/></svg>Best pick</span>';
+  var BEST_FLAG = '<span class="best-flag"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5l1.9 4.1 4.5.5-3.4 3 1 4.4L8 11.3 4 13.5l1-4.4-3.4-3 4.5-.5z"/></svg>First overall</span>';
+  var STAT_LABELS = { cost: "Cost", quality: "Quality", latency: "Speed", context: "Context", privacy: "Privacy" };
   var COLUMNS = ["Rank", "Model", "Score", "Cost", "Quality", "Speed", "Context fit", "Privacy", "Monthly cost", "Price in / out per 1M", "Context", "Data"];
 
   function flagList(items) {
@@ -2479,15 +2486,16 @@
         '<h3>No model fits every hard constraint</h3><p>Every candidate was excluded. See the excluded list below and loosen a constraint (for example turn off local-only or change the modality).</p>';
     } else {
       var tf = dataFlags(top.model, state.now);
-      head.innerHTML = BEST_FLAG +
-        '<p class="eyebrow">Top pick for this profile</p>' +
-        "<h3>" + esc(top.model.model) + ' <span class="provider">' + esc(top.model.provider) + "</span></h3>" +
+      head.innerHTML = '<div class="pick-band">' + BEST_FLAG +
+          '<span class="pick-no" aria-hidden="true">1</span>' +
+          '<div><p class="eyebrow">The pick for your needs</p>' +
+          "<h3>" + esc(top.model.model) + ' <span class="provider">' + esc(top.model.provider) + "</span></h3></div></div>" +
         '<div class="figures">' +
           '<p class="score-big"><span class="figure-label">Score</span><span class="figure-value score">' + top.total + " <small>of 100</small></span></p>" +
           '<p><span class="figure-label">Estimated monthly cost</span>' + costFigure(top, p) + "</p>" +
         "</div>" +
-        '<p class="reason"><strong>Why:</strong> ' + esc(top.explain.why) + "</p>" +
-        '<p class="reason"><strong>What you trade away:</strong> ' + esc(top.explain.tradeoffs) + "</p>" +
+        '<p class="reason"><strong>Scout\'s take:</strong> ' + esc(top.explain.why) + "</p>" +
+        '<p class="reason"><strong>What you give up:</strong> ' + esc(top.explain.tradeoffs) + "</p>" +
         altHtml(cheaperAlternative(res.ranked, p)) +
         confidenceHtml(robustness(res), top) +
         flagList(tf.map(function (f) { return '<li class="' + f.level + '">' + esc(f.text) + "</li>"; })) +
@@ -2499,9 +2507,9 @@
     var rows = res.ranked.map(function (r) {
       var c = r.components, m = r.model;
       return '<tr class="' + (r.rank === 1 ? "is-top" : "") + '">' +
-        td(0, "rank-cell", "#" + r.rank) +
+        td(0, "rank-cell", String(r.rank)) +
         '<th scope="row"><a href="#card-' + esc(m.id) + '">' + esc(m.model) + "</a><br><small>" + esc(m.provider) + "</small>" +
-          (r.rank === 1 ? '<span class="pick-tag">Best pick</span>' : "") + "</th>" +
+          (r.rank === 1 ? '<br><span class="pick-tag">First overall</span>' : "") + "</th>" +
         td(2, "num score-cell", "<strong>" + r.total + "</strong>") +
         ["cost", "quality", "latency", "context", "privacy"].map(function (k, i) { return td(3 + i, "num", String(pct(c[k]))); }).join("") +
         td(8, "num money", costCell(r, p)) +
@@ -2523,15 +2531,17 @@
       if (m.live && m.live.changes.length) flags.push('<li class="info">Live data changed: ' + esc(m.live.changes.join("; ")) + ".</li>");
       return '<article class="card' + (r.rank === 1 ? " is-top" : "") + '" id="card-' + esc(m.id) + '" style="--i:' + Math.min(idx, 8) + '">' +
         (r.rank === 1 ? BEST_FLAG : "") +
-        '<header class="card-head"><span class="rank">#' + r.rank + "</span>" +
+        '<header class="card-head"><span class="rank"><span class="visually-hidden">Rank </span>' + r.rank + "</span>" +
           "<div><h3>" + esc(m.model) + '</h3><span class="provider">' + esc(m.provider) + "</span></div>" +
           '<span class="card-score">' + r.total + "<small>of 100</small></span></header>" +
-        '<div class="card-cost"><span class="figure-label">Monthly</span>' + costFigure(r, p) + "</div>" +
-        '<dl class="breakdown">' + ["cost", "quality", "latency", "context", "privacy"].map(function (k) {
-          return "<dt>" + COMPONENT_LABELS[k] + "</dt><dd>" + bar(c[k]) + " " + pct(c[k]) + "</dd>";
+        '<dl class="statline">' + ["cost", "quality", "latency", "context", "privacy"].map(function (k) {
+          return "<div><dt>" + STAT_LABELS[k] + "</dt><dd>" + pct(c[k]) + bar(c[k]) + "</dd></div>";
         }).join("") + "</dl>" +
-        '<p class="reason"><strong>Why this model:</strong> ' + esc(r.explain.why) + "</p>" +
-        '<p class="reason"><strong>Trade-offs:</strong> ' + esc(r.explain.tradeoffs) + "</p>" +
+        '<div class="card-cost"><span class="figure-label">Monthly</span>' + costFigure(r, p) + "</div>" +
+        '<p class="reason"><strong>Scout\'s take:</strong> ' + esc(r.explain.why) + "</p>" +
+        '<p class="reason"><strong>What you give up:</strong> ' + esc(r.explain.tradeoffs) + "</p>" +
+        flagList(flags) +
+        '<details class="card-notes"><summary>Full scouting notes</summary>' +
         '<p class="facts">' + "Price in/out per 1M tokens: " + fmtPrice(m.input_price_per_mtok) + " / " + fmtPrice(m.output_price_per_mtok) +
         ". Context: " + esc(fmtTokens(m.context_window)) + ". Speed: " + esc(m.latency_class || "not rated") +
         ". Quality tier: " + (m.quality_tier != null ? m.quality_tier + " of 5 (editorial)" : "not rated") +
@@ -2542,7 +2552,7 @@
         (hostsText(m) ? '<p class="facts">' + esc(hostsText(m)) + "</p>" : "") +
         (m.strengths.length ? '<p class="facts"><strong>Strengths:</strong> ' + esc(m.strengths.join("; ")) + ".</p>" : "") +
         (m.limits.length ? '<p class="facts"><strong>Limits:</strong> ' + esc(m.limits.join("; ")) + ".</p>" : "") +
-        flagList(flags) +
+        "</details>" +
         '<p class="source">Source: <a href="' + esc(safeUrl(m.source.url)) + '" rel="noopener">' + esc(m.source.name) + "</a>. " + dataBadge(m) + "</p>" +
         askButton(m) +
         "</article>";
@@ -2805,10 +2815,10 @@
     Array.prototype.forEach.call(list, function (c, i) { c.hidden = !state.showAllCards && i >= CARD_LIMIT; });
     btn.hidden = extra <= 0;
     btn.setAttribute("aria-expanded", state.showAllCards ? "true" : "false");
-    btn.textContent = state.showAllCards ? "Show only the top " + CARD_LIMIT : "Show all " + list.length + " model cards";
+    btn.textContent = state.showAllCards ? "Show only the top " + CARD_LIMIT : "Show all " + list.length + " scouting cards";
     $("cards-lede").textContent = extra > 0 && !state.showAllCards ?
-      "The top " + CARD_LIMIT + " of " + list.length + " ranked models, with their reasons, trade-offs, capabilities, source, and data status. Every model is in the table above." :
-      "Every ranked model, with its reasons, trade-offs, capabilities, source, and data status.";
+      "The top " + CARD_LIMIT + " of " + list.length + " ranked models: stat line, the scout's take, what you give up, capabilities, source and data status. Every model is on the big board above." :
+      "Every ranked model: stat line, the scout's take, what you give up, capabilities, source and data status.";
   }
 
   /** Keep the page address in step with the settings once the reader has changed something, so it can be shared. */

@@ -19,6 +19,9 @@ Interactive website that researches LLMs and recommends the right model for a ta
 - What if (`leverOptions`, `whatIfs`): one constraint changed at a time, re-ranked; kept only when the pick moves or the same pick saves at least 5%. No saving is quoted when either side is local only. Apply sets the form; Undo restores it until the next edit. The memo lists the levers.
 - Compare tray and head to head (`headToHead`, up to 3 models), with "Ask the first two side by side". Decision memo as Markdown (`decisionMemo`): copy or download; it includes the description, the share link does not. Table as CSV (`tableCsv`, formula cells defused). Exclusions carry a kind; `exclusionSummary` counts them. Pinned scenario (`settingsDiff`, `pickSummary`, `pinText`): pin the current result, then see what changed and go back; in the memo when settings differ; not in the link.
 
+## Look
+- A scouting draft board: the form is the needs sheet, results are the draft board (first-overall card with a dark nameplate band, the big board table, scouting cards with a five-factor stat line), the robustness check reads "taken first in N of 300 mock drafts" (one square per rerun), tipping points are the scout's note, market watch is the transaction wire. Condensed display headings from system fonts (`--font-display`), one draft-day orange accent, `--board*` tokens for the dark nameplates. Keep new UI in this vocabulary, with plain words alongside.
+
 ## Run
 - Open `index.html` directly, or serve the repo root: `python3 -m http.server 8000`.
 - All asset paths are relative, so the app also works served from a subpath (e.g. battlettt.github.io/model-scout/).

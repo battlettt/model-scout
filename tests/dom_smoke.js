@@ -84,7 +84,7 @@ function checkRanking(p, label) {
   var rows = p.d.querySelectorAll("#compare-body tr");
   var cards = p.d.querySelectorAll("#cards .card");
   ok(rows.length > 0 && rows.length === cards.length, label + ": table rows (" + rows.length + ") match cards (" + cards.length + ")");
-  ok(rows[0].classList.contains("is-top") && /Best pick/.test(rows[0].textContent), label + ": first row is the best pick");
+  ok(rows[0].classList.contains("is-top") && /First overall/.test(rows[0].textContent), label + ": first row is the best pick");
   ok(p.d.querySelectorAll("#cards .card.is-top").length === 1, label + ": exactly one winner card");
   ok(p.$("top-pick").querySelector(".best-flag") && p.$("top-pick").querySelector(".figure-value.cost"), label + ": headline has marker and cost figure");
   ok(p.$("top-pick").getAttribute("aria-busy") === "false", label + ": headline no longer busy");
@@ -454,7 +454,7 @@ test("confidence and capabilities: verdict under the top pick; a required capabi
   var p = boot({});
   return settled(p).then(function () {
     var conf = p.$("top-pick").querySelector(".confidence");
-    ok(conf && /Stable pick|Likely pick|Close call|Tie/.test(conf.textContent) && /of 300 reruns|on every factor/.test(conf.textContent), "confidence block: " + (conf && conf.textContent));
+    ok(conf && /Stable pick|Likely pick|Close call|Tie/.test(conf.textContent) && /of 300 mock drafts|on every factor/.test(conf.textContent), "confidence block: " + (conf && conf.textContent));
     var before = p.d.querySelectorAll("#compare-body tr").length;
     p.$("need-reasoning").checked = true; fire(p, "need-reasoning", "change");
     ok(p.d.querySelectorAll("#compare-body tr").length < before, "requiring reasoning mode excluded nothing");
@@ -559,7 +559,7 @@ test("tipping points and hand-set weights: try a tip, drag a slider, go back to 
     first = p.d.querySelector("#top-pick h3").firstChild.textContent.trim();
     var tries = p.d.querySelectorAll("#tips .tip-try");
     ok(tries.length >= 1 && tries.length <= 4, "tip rows: " + tries.length);
-    ok(/comes first/.test(p.$("tips").textContent) && p.d.querySelector("#tips .tip.is-nearest"), "nearest tip missing");
+    ok(/would go first/.test(p.$("tips").textContent) && p.d.querySelector("#tips .tip.is-nearest"), "nearest tip missing");
     ok(p.$("weights-reset").hidden && p.$("weights-edit").getAttribute("aria-pressed") === "false", "starts on profile weights");
     var named = tries[0].closest(".tip").querySelector(".tip-who a").textContent;
     tries[0].click();
