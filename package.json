@@ -1,0 +1,49 @@
+{
+  "name": "model-scout",
+  "version": "2.0.0",
+  "description": "Zero-dependency LLM recommender, cost estimator, pinned-model auditor, MCP server, and GitHub Action.",
+  "license": "MIT",
+  "main": "./app.js",
+  "exports": {
+    ".": {
+      "import": "./lib/engine.mjs",
+      "require": "./app.js"
+    },
+    "./catalog.json": "./catalog.json"
+  },
+  "bin": {
+    "model-scout": "./bin/model-scout.mjs",
+    "model-scout-mcp": "./bin/model-scout-mcp.mjs"
+  },
+  "files": [
+    "app.js",
+    "catalog.json",
+    "lib/",
+    "bin/",
+    "action.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/run_tests.js && node tests/cli_mcp_tests.mjs",
+    "test:web": "node tests/run_tests.js",
+    "test:cli": "node tests/cli_mcp_tests.mjs",
+    "check": "node --check app.js && node --check lib/engine.mjs && node --check bin/model-scout.mjs && node --check bin/model-scout-mcp.mjs && node --check bin/action-run.mjs && node --check tests/run_tests.js && node --check tests/cli_mcp_tests.mjs"
+  },
+  "keywords": [
+    "llm",
+    "model-selection",
+    "cost-estimator",
+    "openrouter",
+    "mcp",
+    "cli",
+    "github-action"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/battlettt/model-scout.git"
+  },
+  "homepage": "https://battlettt.github.io/model-scout/"
+}

@@ -1,0 +1,52 @@
+name: "Model Scout Check"
+description: "Audit pinned LLM model IDs in a repository for retirements, stale pricing, and cheaper drop-in alternatives."
+branding:
+  icon: "search"
+  color: "orange"
+inputs:
+  path:
+    description: "File or directory (or space-separated paths) to scan for pinned model IDs."
+    required: false
+    default: "."
+  fail-on-retired:
+    description: "Fail the workflow step when any pinned model is past its retirement date."
+    required: false
+    default: "true"
+  fail-on-retiring:
+    description: "Fail the workflow step when any pinned model is retired or scheduled to retire."
+    required: false
+    default: "false"
+  live:
+    description: "Fetch live OpenRouter pricing to compare against the catalog snapshot."
+    required: false
+    default: "false"
+  catalog:
+    description: "Optional path to a custom catalog.json file."
+    required: false
+    default: ""
+outputs:
+  retired-count:
+    description: "Number of retired pinned models found."
+    value: ${{ steps.check.outputs.retired_count }}
+  retiring-count:
+    description: "Number of scheduled-to-retire pinned models found."
+    value: ${{ steps.check.outputs.retiring_count }}
+  total-found:
+    description: "Total pinned catalog model occurrences found."
+    value: ${{ steps.check.outputs.total_found }}
+  report-json:
+    description: "Full JSON report from model-scout check."
+    value: ${{ steps.check.outputs.report_json }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run Model Scout check
+      id: check
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON_RETIRED: ${{ inputs.fail-on-retired }}
+        INPUT_FAIL_ON_RETIRING: ${{ inputs.fail-on-retiring }}
+        INPUT_LIVE: ${{ inputs.live }}
+        INPUT_CATALOG: ${{ inputs.catalog }}
+      run: node "${{ github.action_path }}/bin/action-run.mjs"
