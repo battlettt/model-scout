@@ -2164,7 +2164,7 @@
 
   // ---------- territory map: who wins at each mix of three priorities ----------
   var MAP_AXES_DEFAULT = ["quality", "cost", "latency"];
-  var MAP_RES_DEFAULT = 40;
+  var MAP_RES_DEFAULT = 60;
   var MAP_DISPUTED = 1.0; // score points: a lead this small is drawn as disputed ground
   var MAP_LABELS = { cost: "Cost", quality: "Quality", latency: "Speed", context: "Context", privacy: "Privacy" };
 
@@ -2227,7 +2227,11 @@
   function rankAtWeights(models, p, now, weights) {
     var q = copyProfile(p);
     q.weights = weights;
-    return rankModels(models, q, now);
+    var list = models;
+    if (p && p.excludeIds && p.excludeIds.length) {
+      list = models.filter(function (m) { return p.excludeIds.indexOf(m.id) < 0; });
+    }
+    return rankModels(list, q, now);
   }
 
   function cellWinner(res) {
@@ -2252,7 +2256,7 @@
   function territoryGrid(models, p, now, opts) {
     opts = opts || {};
     var axes = validAxes(opts.axes);
-    var resN = isNum(opts.res) ? clamp(Math.round(opts.res), 8, 64) : MAP_RES_DEFAULT;
+    var resN = isNum(opts.res) ? clamp(Math.round(opts.res), 8, 80) : MAP_RES_DEFAULT;
     var baseW = computeWeights(p);
     var cells = [], winners = {}, i, j, k, bary, w, ranked, info, xy;
     for (i = 0; i <= resN; i++) {
@@ -2343,8 +2347,102 @@
       p.taskType, p.modality, p.quality, p.latency, p.contextNeed, p.budget, p.monthlyCap,
       p.localOnly ? 1 : 0, p.zdr ? 1 : 0, p.backupHost ? 1 : 0, p.useBatch ? 1 : 0, p.cacheShare,
       p.inputTokens, p.outputTokens, needs.tools ? 1 : 0, needs.json ? 1 : 0, needs.reasoning ? 1 : 0,
-      (axes || MAP_AXES_DEFAULT).join(","), resN
+      (axes || MAP_AXES_DEFAULT).join(","), resN,
+      (p.excludeIds || []).join(",")
     ].join("|");
+  }
+
+  function cellKey(i, j, k) { return i + "," + j + "," + k; }
+
+  function gridIndex(grid) {
+    var by = {};
+    grid.cells.forEach(function (c) { by[cellKey(c.i, c.j, c.k)] = c; });
+    return by;
+  }
+
+  /** Small triangles of the barycentric mesh, each with its three corner cells. */
+  function meshTriangles(grid) {
+    var by = gridIndex(grid), resN = grid.res, out = [], i, j, k, a, b, c, d;
+    for (i = 0; i <= resN; i++) {
+      for (j = 0; j <= resN - i; j++) {
+        k = resN - i - j;
+        a = by[cellKey(i, j, k)];
+        if (k >= 1) {
+          b = by[cellKey(i + 1, j, k - 1)];
+          c = by[cellKey(i, j + 1, k - 1)];
+          if (a && b && c) out.push([a, b, c]);
+        }
+        if (k >= 2) {
+          b = by[cellKey(i + 1, j, k - 1)];
+          c = by[cellKey(i + 1, j + 1, k - 2)];
+          d = by[cellKey(i, j + 1, k - 1)];
+          if (b && c && d) out.push([b, c, d]);
+        }
+      }
+    }
+    return out;
+  }
+
+  function majorityWinner(tri) {
+    if (tri[0].winnerId && tri[0].winnerId === tri[1].winnerId) return tri[0];
+    if (tri[0].winnerId && tri[0].winnerId === tri[2].winnerId) return tri[0];
+    if (tri[1].winnerId && tri[1].winnerId === tri[2].winnerId) return tri[1];
+    return tri[0];
+  }
+
+  /** Contour polylines of the winner's lead, from marching the mesh edges. */
+  function contourLines(grid, level) {
+    var segs = [];
+    meshTriangles(grid).forEach(function (tri) {
+      var pts = [];
+      for (var e = 0; e < 3; e++) {
+        var p = tri[e], q = tri[(e + 1) % 3];
+        var mp = p.flooded ? -1 : p.margin, mq = q.flooded ? -1 : q.margin;
+        if ((mp - level) * (mq - level) > 0) continue;
+        var t = Math.abs(mq - mp) < 1e-9 ? 0.5 : (level - mp) / (mq - mp);
+        t = clamp(t, 0, 1);
+        pts.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+      }
+      if (pts.length >= 2) segs.push([pts[0], pts[1]]);
+    });
+    return segs;
+  }
+
+  function borderSegments(grid) {
+    var segs = [];
+    meshTriangles(grid).forEach(function (tri) {
+      for (var e = 0; e < 3; e++) {
+        var p = tri[e], q = tri[(e + 1) % 3];
+        if (p.winnerId === q.winnerId && p.flooded === q.flooded) continue;
+        segs.push([{ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, p, q]);
+      }
+    });
+    return segs;
+  }
+
+  /** Binary search the mix where the winner changes between two barycentric points. */
+  function refineBorder(models, p, now, axes, baryA, baryB) {
+    var lo = baryA.slice(), hi = baryB.slice(), i, mid, a, b;
+    a = territoryAt(models, p, now, axes, lo);
+    b = territoryAt(models, p, now, axes, hi);
+    if (a.winnerId === b.winnerId && a.flooded === b.flooded) return { bary: hi, winnerId: b.winnerId };
+    for (i = 0; i < 14; i++) {
+      mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+      var m = territoryAt(models, p, now, axes, mid);
+      if (m.winnerId === a.winnerId && m.flooded === a.flooded) lo = mid;
+      else hi = mid;
+    }
+    return { bary: hi, from: a, to: territoryAt(models, p, now, axes, hi) };
+  }
+
+  function terraceHeight(cell) {
+    if (!cell || cell.flooded) return 0;
+    var m = Math.max(0, cell.margin || 0);
+    if (m <= MAP_DISPUTED) return 0.04;
+    if (m < 3) return 0.10;
+    if (m < 6) return 0.18;
+    if (m < 10) return 0.26;
+    return 0.34;
   }
 
   var MAP_INK = ["#1f4d38", "#8a4b12", "#1e3f6b", "#6b2d4a", "#3d5a1f", "#7a3b1d", "#24555a", "#4a3d6b", "#5a4a1a", "#2f4a3a"];
@@ -2369,15 +2467,16 @@
     parts.push('<title id="map-title">Territory map of model picks</title>');
     parts.push('<desc id="map-desc">Each point is a mix of ' + grid.axisLabels.join(", ") + ". Colour is the model the ranking engine puts first.</desc>");
     parts.push('<rect width="' + W + '" height="' + H + '" fill="#e7eadf"/>');
-    var r = scale / grid.res * 0.62;
-    grid.cells.forEach(function (c) {
-      var fill = c.flooded ? "#9bb0c4" : winnerColor(c.winnerId, ids);
-      var op = c.flooded ? 0.55 : 0.38 + 0.5 * Math.min(1, (c.margin || 0) / 12);
-      parts.push('<circle cx="' + X(c.x).toFixed(1) + '" cy="' + Y(c.y).toFixed(1) + '" r="' + r.toFixed(2) + '" fill="' + fill + '" fill-opacity="' + op.toFixed(2) + '"/>');
+    meshTriangles(grid).forEach(function (tri) {
+      var win = majorityWinner(tri);
+      var fill = win.flooded ? "#9bb0c4" : winnerColor(win.winnerId, ids);
+      var op = win.flooded ? 0.7 : 0.55 + 0.4 * Math.min(1, (win.margin || 0) / 12);
+      parts.push('<polygon points="' + tri.map(function (c) { return X(c.x).toFixed(1) + "," + Y(c.y).toFixed(1); }).join(" ") + '" fill="' + fill + '" fill-opacity="' + op.toFixed(2) + '"/>');
     });
-    grid.cells.forEach(function (c) {
-      if (!c.disputed) return;
-      parts.push('<circle cx="' + X(c.x).toFixed(1) + '" cy="' + Y(c.y).toFixed(1) + '" r="' + (r * 0.35).toFixed(2) + '" fill="#1a1a16" fill-opacity="0.35"/>');
+    [2, 5, 9].forEach(function (level) {
+      contourLines(grid, level).forEach(function (seg) {
+        parts.push('<line x1="' + X(seg[0].x).toFixed(1) + '" y1="' + Y(seg[0].y).toFixed(1) + '" x2="' + X(seg[1].x).toFixed(1) + '" y2="' + Y(seg[1].y).toFixed(1) + '" stroke="#1a241c" stroke-opacity="0.35" stroke-width="0.8"/>');
+      });
     });
     var corners = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(baryToXY);
     parts.push('<polygon points="' + corners.map(function (p) { return X(p.x).toFixed(1) + "," + Y(p.y).toFixed(1); }).join(" ") + '" fill="none" stroke="#1a241c" stroke-width="1.6"/>');
@@ -2470,7 +2569,9 @@
     mapWeights: mapWeights, baryFromWeights: baryFromWeights, baryToXY: baryToXY, xyToBary: xyToBary,
     territoryGrid: territoryGrid, territoryAt: territoryAt, nearestCell: nearestCell, borderDistance: borderDistance,
     mapCacheKey: mapCacheKey, territorySvg: territorySvg, territoryAscii: territoryAscii, borderSentence: borderSentence,
-    rankAtWeights: rankAtWeights, validAxes: validAxes
+    rankAtWeights: rankAtWeights, validAxes: validAxes,
+    meshTriangles: meshTriangles, contourLines: contourLines, borderSegments: borderSegments,
+    refineBorder: refineBorder, terraceHeight: terraceHeight, majorityWinner: majorityWinner
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else if (typeof document === "undefined") { root.ModelScout = api; return; }
@@ -2483,7 +2584,7 @@
   var state = { catalog: null, catalogOrigin: "", base: [], liveOnly: [], live: null, liveIds: null, now: new Date(), lastOrder: null,
     touched: false, showAllCards: false, linkNote: "", compare: [], lastRes: null, lastProfile: null,
     customWeights: null, editWeights: false, mwOpen: { fresh: false, retire: false },
-    routeId: "", routeShare: 0.5, routeTouched: false, pin: null, hostChecks: {} };
+    routeId: "", routeShare: 0.5, routeTouched: false, pin: null, hostChecks: {}, pulled: [] };
   var COMPARE_MAX = 3;
   var TIP_ROWS = 4;
 
@@ -2537,7 +2638,11 @@
   }
 
   function candidates() {
-    return $("include-live").checked ? state.base.concat(state.liveOnly) : state.base;
+    var list = $("include-live").checked ? state.base.concat(state.liveOnly) : state.base;
+    if (state.pulled && state.pulled.length) {
+      list = list.filter(function (m) { return state.pulled.indexOf(m.id) < 0; });
+    }
+    return list;
   }
 
   function pct(x) { return Math.round(x * 100); }
@@ -4171,6 +4276,14 @@
     window.ModelScoutSetWeights = function (pct) {
       state.customWeights = pct;
       state.editWeights = false;
+      render();
+    };
+    window.ModelScoutPull = function (id) {
+      if (id && state.pulled.indexOf(id) < 0) state.pulled.push(id);
+      render();
+    };
+    window.ModelScoutRestoreMarket = function () {
+      state.pulled = [];
       render();
     };
     var form = $("profile");

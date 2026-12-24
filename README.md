@@ -2,7 +2,7 @@
 
 Zero-dependency LLM recommender, monthly cost estimator, pinned-model auditor, MCP server, GitHub Action, and static web app. Every surface shares the exact same pure scoring engine (`app.js`), 300-rerun Monte Carlo confidence check, and verified catalog (`catalog.json`).
 
-The first screen is a territory map. Each point is a mix of three priorities. The ranker names the winner there, relief shows how decisive the win is, and constraints flood land when a model is ruled out. `model-scout map` (or `scout map`) prints the same map in the terminal and can write SVG. Recommend, the CLI stability lines, and MCP `recommend_model` now include the distance to the nearest border.
+The first screen is a relief table. Each point is a mix of three priorities. The ranker names the winner, height is the lead, and constraints raise the water over ruled-out land. `model-scout map` (or `scout map`) prints the same map in the terminal and can write SVG. Recommend, the CLI stability lines, and MCP `recommend_model` include the distance to the nearest border.
 
 Live web app: https://battlettt.github.io/model-scout/
 

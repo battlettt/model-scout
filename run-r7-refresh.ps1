@@ -85,9 +85,7 @@ try {
 
     # 3. Always publish fresh snapshot to local R7 web-boards (:8780/model-scout/)
     if (-not (Test-Path $WebDest)) { New-Item -ItemType Directory -Force -Path $WebDest | Out-Null }
-    foreach ($f in @("index.html", "styles.css", "app.js", "catalog.json", "slowly.js", "map-ui.js", "map-worker.js")) {
-        Copy-Item -Path (Join-Path $ProjectDir $f) -Destination (Join-Path $WebDest $f) -Force
-    }
+    Invoke-Step "publish_site.mjs" $NodeExe @("tools\publish_site.mjs", $WebDest) $true $false | Out-Null
     Write-Log "Published web app -> $WebDest (meaningful=$meaningful)"
 
     # 4. Commit and push to GitHub Pages only when meaningful data or date changed and tree is clean

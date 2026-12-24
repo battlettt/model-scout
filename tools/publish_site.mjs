@@ -17,7 +17,9 @@ export const SITE_FILES = [
   "catalog.json",
   "slowly.js",
   "map-ui.js",
-  "map-worker.js"
+  "map-3d.js",
+  "map-worker.js",
+  "three.module.min.js"
 ];
 
 function sha256(file) {
@@ -44,13 +46,14 @@ export function publishSite(targetDir) {
   const html = fs.readFileSync(path.join(dest, "index.html"), "utf8");
   for (const name of SITE_FILES) {
     if (name === "index.html" || name === "catalog.json") continue;
-    if (html.indexOf(name) < 0 && name !== "map-worker.js") {
+    if (name === "map-worker.js" || name === "three.module.min.js") continue;
+    if (html.indexOf(name) < 0) {
       throw new Error("index.html does not reference " + name);
     }
   }
-  if (html.indexOf("map-worker.js") < 0 && fs.readFileSync(path.join(dest, "map-ui.js"), "utf8").indexOf("map-worker.js") < 0) {
-    throw new Error("map worker is not referenced");
-  }
+  const ui = fs.readFileSync(path.join(dest, "map-ui.js"), "utf8");
+  if (ui.indexOf("map-worker.js") < 0) throw new Error("map worker is not referenced");
+  if (ui.indexOf("three.module.min.js") < 0) throw new Error("three.js is not referenced");
   const catalog = JSON.parse(fs.readFileSync(path.join(dest, "catalog.json"), "utf8"));
   if (!Array.isArray(catalog.models) || !catalog.models.length) throw new Error("catalog.json has no models");
   const embedded = html.match(/<script type="application\/json" id="embedded-catalog">([\s\S]*?)<\/script>/);

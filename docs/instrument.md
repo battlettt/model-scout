@@ -1,39 +1,33 @@
-# Territory map
+# Relief table
 
 ## Concept
 
-Choosing a model is a question of what you care about. The first screen is a scout's field survey of that space. Each point on the triangle is a mix of three priorities (quality, cost and speed by default). The ranking engine in `app.js` scores every catalog model at that mix and names the winner. Land is coloured by the holder. Relief is the score lead. Hatched cells are disputed ground, where the lead is one point or less. Constraints act as weather: when a model is ruled out, its land floods and another holder takes it.
+Choosing a model is a question of what you care about. The first screen is a carved topographic board on a wooden survey table. Each point on the triangle is a mix of three priorities. The ranking engine in `app.js` names the winner. Height is that winner's lead: decisive ground is a high plateau, disputed ground is a valley, and borders read as river cuts between stacked boards.
 
-The visitor walks a marker. When it crosses a border the page names the new winner and the mix that flipped it. The readout also gives the distance to the nearest border, which a ranked list cannot show.
+The visitor walks a pin. Crossing a border changes the flag. A taut string shows the shortest path to the nearest border and who takes over. Constraints are switches on the table edge. Turning one on sinks ruled-out land and raises the water.
 
-Material: green-grey survey paper, inked contours, pencil names, a brass-orange pin. Desk-lamp light from the upper left is drawn as hatch density, not as a 3D scene. Walking the pin is the verb. Flooding is water over ruled land.
+Material: tinted card stock, matte board, one warm lamp from the upper left, a still water plane. The visitor drags the pin, tilts the table, or pulls the current winner from the market.
 
 ## Engine
 
-`territoryGrid` builds a barycentric grid. For each cell it calls `mapWeights`, then `rankModels` with those hand-set weights. The other two factors keep the shares they have in the current profile. Tests sample cells and check that the map winner equals `rankModels` at the same weights.
+`territoryGrid` scores a barycentric mesh with `rankModels`. Default resolution is 60. The worker loads `app.js`. The 3D table and the 2D fallback both draw filled mesh triangles, not discs. Contours come from marching the lead across mesh edges. `refineBorder` binary-searches a crossing with the real ranker.
 
-The grid is computed in `map-worker.js` (which loads `app.js`) and cached by constraint key. Moving the marker does not rebuild the grid. Changing budget, privacy, context or tools does.
+Live: every winner, height, flood and border distance is computed in the page. Nothing on the table is recorded or simulated.
 
-If the worker cannot start (some `file://` cases), the page computes the same grid on the main thread.
-
-Live: every score, winner, flood and border distance is computed in the page from the catalog and the current profile. Nothing on the map is recorded or simulated.
+Pull the winner removes that model from the candidate list and re-ranks. If another model still meets every constraint, the plate is marked held. If nothing remains, it stays broken.
 
 ## Limits
 
-Quality tiers and speed classes are editorial, not benchmarks. The map shows three factors at a time; the other two stay at the profile shares. A coarse grid can miss a thin territory. Catalog count is read from `catalog.json`, never typed into the page.
+Quality and speed are editorial. The table shows three factors at a time. A coarse fallback grid is used only if the worker cannot start. Catalog count is read from `catalog.json`.
 
 ## Build and serve
-
-No bundler. From the repo root:
 
 ```
 python -m http.server 8765
 ```
 
-Open `index.html`. After editing `app.js` or `styles.css`, run `node tests/sync_embedded_catalog.js`.
-
-`node tools/publish_site.mjs <folder>` copies the site files into that folder and checks hashes, the embedded catalog count, and references.
+`node tools/publish_site.mjs <folder>` copies every site file, including `three.module.min.js`, and verifies hashes.
 
 ## Tool improvement
 
-`model-scout map` and `model-scout scout map` print the territory map in the terminal (`--no-color` for plain glyphs) and `--svg` writes a sheet. `recommend`, the human CLI output, and MCP `recommend_model` include `borderDistance`.
+`model-scout map` prints the territory map and can write SVG. Recommend and MCP include distance to the nearest border.

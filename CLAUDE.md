@@ -31,7 +31,7 @@ Interactive website that researches LLMs and recommends the right model for a ta
 - `node --check` every JS file. No browser in CI: tests cover the engine, catalog, and static checks.
 
 ## Layout
-- Deploy `index.html`, `styles.css`, `app.js`, `catalog.json`, `slowly.js`, `map-ui.js`, `map-worker.js` (favicon is inline SVG).
+- Deploy the site files listed in `tools/publish_site.mjs` (favicon is inline SVG).
 - `app.js`: pure engine (weights, scoring, cost, staleness, validation, live merge, switch check, robustness, settings links, presets) exported for node, then browser UI.
 - `tools/refresh_catalog.js`: refreshes catalog.json from a saved OpenRouter model list (prices, context, capabilities, input types, cache and batch prices, output limits, dates) and re-embeds it. Never touches editorial fields. Not deployed.
 - `index.html` embeds a copy of `catalog.json` for `file://` use. After editing the catalog, `app.js` or `styles.css` run `node tests/sync_embedded_catalog.js`: it re-embeds the catalog and stamps `app.js?v=` / `styles.css?v=` with a content hash so a deploy never mixes cached old files with the new page; a test fails if either drifts.

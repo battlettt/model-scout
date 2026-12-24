@@ -20,7 +20,9 @@
     "catalog.json",
     "slowly.js",
     "map-ui.js",
+    "map-3d.js",
     "map-worker.js",
+    "three.module.min.js",
     "lib/",
     "bin/",
     "action.yml",
@@ -33,7 +35,7 @@
     "test": "node tests/run_tests.js && node tests/cli_mcp_tests.mjs",
     "test:web": "node tests/run_tests.js",
     "test:cli": "node tests/cli_mcp_tests.mjs",
-    "check": "node --check app.js && node --check map-ui.js && node --check map-worker.js && node --check slowly.js && node --check lib/engine.mjs && node --check bin/model-scout.mjs && node --check bin/model-scout-mcp.mjs && node --check bin/action-run.mjs && node --check tools/publish_site.mjs && node --check tests/run_tests.js && node --check tests/cli_mcp_tests.mjs"
+    "check": "node --check app.js && node --check map-ui.js && node --check map-3d.js && node --check map-worker.js && node --check slowly.js && node --check lib/engine.mjs && node --check bin/model-scout.mjs && node --check bin/model-scout-mcp.mjs && node --check bin/action-run.mjs && node --check tools/publish_site.mjs && node --check tests/run_tests.js && node --check tests/cli_mcp_tests.mjs"
   },
   "keywords": [
     "llm",

@@ -2292,6 +2292,22 @@ test("ascii and svg maps name axes and escape labels", function () {
   var svg = S.territorySvg(grid);
   assert.ok(svg.indexOf("<svg ") === 0);
   assert.ok(svg.indexOf("Territory map") >= 0);
+  assert.ok(svg.indexOf("<polygon ") >= 0, "svg uses filled polygons");
+  assert.ok(svg.indexOf("<circle ") < 0, "svg is not a field of discs");
+});
+test("default map resolution is at least 60 and excludeIds drop a pulled winner", function () {
+  assert.ok(S.MAP_RES_DEFAULT >= 60);
+  var p = profile();
+  var res = S.rankModels(models, p, NOW);
+  var top = res.ranked[0].model.id;
+  p.excludeIds = [top];
+  var next = S.rankAtWeights(models, p, NOW, S.computeWeights(profile()));
+  assert.ok(next.ranked.length);
+  assert.notStrictEqual(next.ranked[0].model.id, top);
+});
+test("terrace height rises with the winner lead, and flooded ground is flat", function () {
+  assert.strictEqual(S.terraceHeight({ flooded: true, margin: 9 }), 0);
+  assert.ok(S.terraceHeight({ flooded: false, margin: 12 }) > S.terraceHeight({ flooded: false, margin: 2 }));
 });
 
 // ------------------------------------------------------------------
