@@ -178,57 +178,6 @@
     });
   }
 
-  function paintLabels3d() {
-    var box = $("map-labels");
-    if (!box || !grid || !relief || !relief.ok) return;
-    var canvas = $("map-canvas");
-    var rect = canvas.getBoundingClientRect();
-    var ids = Object.keys(grid.winners);
-    box.innerHTML = "";
-    var placed = [];
-    grid.labels.forEach(function (lb) {
-      if (lb.cells < (window.innerWidth < 500 ? 40 : 24)) return;
-      var v = new relief.THREE.Vector3(lb.x, 0.12, -lb.y);
-      v.project(relief.camera);
-      var x = (v.x * 0.5 + 0.5) * rect.width;
-      var y = (-v.y * 0.5 + 0.5) * rect.height;
-      var hit = placed.some(function (p) { return Math.abs(p.x - x) < 140 && Math.abs(p.y - y) < 32; });
-      if (hit) return;
-      var el = document.createElement("span");
-      el.className = "land-name";
-      el.textContent = lb.name;
-      var size = Math.max(12, Math.min(18, 10 + Math.sqrt(lb.cells)));
-      el.style.fontSize = size + "px";
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      box.appendChild(el);
-      placed.push({ x: x, y: y });
-    });
-    grid.axisLabels.forEach(function (name, i) {
-      var bary = i === 0 ? [1, 0, 0] : i === 1 ? [0, 1, 0] : [0, 0, 1];
-      var xy = S.baryToXY(bary);
-      var v = new relief.THREE.Vector3(xy.x, 0.02, -xy.y);
-      v.project(relief.camera);
-      var el = document.createElement("span");
-      el.className = "corner-post";
-      el.textContent = name;
-      el.style.left = ((v.x * 0.5 + 0.5) * rect.width) + "px";
-      el.style.top = ((-v.y * 0.5 + 0.5) * rect.height) + "px";
-      box.appendChild(el);
-    });
-    if (relief.pin.userData.name) {
-      var pv = relief.pin.position.clone();
-      pv.y += 0.28;
-      pv.project(relief.camera);
-      var flag = document.createElement("span");
-      flag.className = "pin-flag";
-      flag.textContent = relief.pin.userData.name;
-      flag.style.left = ((pv.x * 0.5 + 0.5) * rect.width) + "px";
-      flag.style.top = ((-pv.y * 0.5 + 0.5) * rect.height) + "px";
-      box.appendChild(flag);
-    }
-  }
-
   function paint() {
     var canvas = $("map-canvas");
     if (!grid || !S) return;
@@ -245,9 +194,8 @@
           var d = dx * dx + dy * dy;
           if (d < best) { best = d; target = c.bary; }
         });
-        relief.setString(here, target, S);
+        relief.setString(here, target, S, Math.max(1, Math.round(bd.distance * 100)) + "% to " + bd.challengerName);
       } else relief.setString(null, null, S);
-      paintLabels3d();
     } else {
       draw2d(canvas, grid, marker);
     }
@@ -291,9 +239,12 @@
     var say = $("map-readout");
     var flip = $("map-flip");
     if (say) {
-      say.textContent = (at.flooded ? "This ground is under water: no model passes the constraints. " :
-        at.winnerName + " holds this point, leading by " + at.margin + " points. ") +
-        (bd ? S.borderSentence(bd) : "");
+      var alone = !(bd && bd.challengerId);
+      say.textContent = at.flooded ? "Everything is under water: no model passes these limits. Turn one off." :
+        at.margin >= 100 ? "It is the only model that passes these limits." :
+        (at.margin < 0.1 ? "A dead heat with " + (at.runnerName || "the next model") + " here. " : "It leads by " + at.margin + (at.margin === 1 ? " point here. " : " points here. ")) + (alone ? "No other model wins anywhere on this map." :
+          "Shift your priorities by " + Math.max(1, Math.round(bd.distance * 100)) + "% and " + bd.challengerName + " takes over.");
+      $("map-winner").textContent = at.flooded ? "No model fits" : at.winnerName;
     }
     if (flip) {
       if (moved && lastWinner && at.winnerId && lastWinner !== at.winnerId) {
@@ -394,12 +345,13 @@
       return;
     }
     pulledName = at.winnerName;
+    if ($("put-back")) $("put-back").hidden = false;
     if (window.ModelScoutPull) window.ModelScoutPull(at.winnerId);
     setTimeout(function () {
-      var res = S.rankModels(modelsNow(), profileNow(), nowNow());
-      if (res.ranked.length) {
-        if (window.Slowly) Slowly.state("held", pulledName + " is out. " + res.ranked[0].model.model + " inherits the land.");
-        if ($("map-flip")) $("map-flip").textContent = pulledName + " is out of the market. " + res.ranked[0].model.model + " inherits the land.";
+      var heir = S.territoryAt(modelsNow(), profileNow(), nowNow(), axes, marker);
+      if (heir.winnerId) {
+        if (window.Slowly) Slowly.state("held", pulledName + " is out. " + heir.winnerName + " inherits the land.");
+        if ($("map-flip")) $("map-flip").textContent = pulledName + " is off the market. " + heir.winnerName + " takes this ground.";
       } else {
         if ($("map-flip")) $("map-flip").textContent = pulledName + " is out, and no remaining model meets every constraint.";
       }
@@ -476,7 +428,6 @@
         } else if (dragOrbit && lastPtr && relief) {
           relief.orbitBy(e.clientX - lastPtr.x, e.clientY - lastPtr.y);
           lastPtr = { x: e.clientX, y: e.clientY };
-          paintLabels3d();
         }
       });
       canvas.addEventListener("pointerup", function () { dragPin = false; dragOrbit = false; lastPtr = null; });
@@ -518,8 +469,13 @@
       if (relief && relief.ok) {
         relief.setTopDown(!relief.topDown);
         $("top-down").setAttribute("aria-pressed", relief.topDown ? "true" : "false");
-        paintLabels3d();
       }
+    });
+    if ($("put-back")) $("put-back").addEventListener("click", function () {
+      $("put-back").hidden = true;
+      if (window.ModelScoutRestoreMarket) window.ModelScoutRestoreMarket();
+      if (window.Slowly) Slowly.state("idle", "Every pulled model is back.");
+      $("map-flip").textContent = "Every pulled model is back.";
     });
     bindTilt($("foil-a"));
     document.addEventListener("slowly-break", pullWinner);

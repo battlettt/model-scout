@@ -576,7 +576,8 @@
     }
     if (r.belowBar) fit *= 0.8;
     r.fit = fit;
-    r.total = round(100 * sum * fit, 1);
+    r.raw = 100 * sum * fit;      // unrounded, only for drawing the territory map
+    r.total = round(r.raw, 1);
     return r;
   }
 
@@ -2244,6 +2245,7 @@
       score: top.total,
       runnerId: ru ? ru.model.id : null,
       runnerName: ru ? ru.model.model : null,
+      close: res.ranked.slice(0, 7).map(function (r) { return [r.model.id, round(r.raw, 4)]; }),
       margin: ru ? round(top.total - ru.total, 1) : 100
     };
   }
@@ -2271,7 +2273,7 @@
           i: i, j: j, k: k, bary: bary, x: xy.x, y: xy.y, weights: w,
           flooded: info.flooded, winnerId: info.winnerId, winnerName: info.winnerName,
           score: info.score, runnerId: info.runnerId, runnerName: info.runnerName,
-          margin: info.margin, disputed: !info.flooded && info.margin <= MAP_DISPUTED
+          close: info.close, margin: info.margin, disputed: !info.flooded && info.margin <= MAP_DISPUTED
         });
         if (info.winnerId) winners[info.winnerId] = (winners[info.winnerId] || 0) + 1;
       }
