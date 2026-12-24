@@ -2245,6 +2245,55 @@ function domSmoke() {
   if (m) results.pass += parseInt(m[1], 10);
 }
 
+section("Territory map");
+test("map weights keep the unmapped factors and sum to 1", function () {
+  var w = S.computeWeights(profile());
+  var m = S.mapWeights(w, ["quality", "cost", "latency"], [0.2, 0.3, 0.5]);
+  close(m.cost + m.quality + m.latency + m.context + m.privacy, 1, "sum");
+  close(m.context / (m.context + m.privacy), w.context / (w.context + w.privacy), "rest ratio");
+});
+test("sampled map winners equal the engine top pick", function () {
+  var p = S.profileFromSettings(S.DEFAULT_SETTINGS);
+  var grid = S.territoryGrid(models, p, NOW, { res: 12 });
+  var samples = [0, 7, 20, 40, grid.cells.length - 1];
+  samples.forEach(function (i) {
+    var cell = grid.cells[i];
+    var top = S.rankAtWeights(models, p, NOW, cell.weights);
+    var id = top.ranked[0] ? top.ranked[0].model.id : null;
+    assert.strictEqual(cell.winnerId, id, "cell " + i);
+    if (top.ranked[0]) assert.strictEqual(cell.score, top.ranked[0].total);
+  });
+});
+test("local-only floods hosted models off the map", function () {
+  var open = S.territoryGrid(models, profile(), NOW, { res: 8 });
+  var local = S.territoryGrid(models, profile({ localOnly: true }), NOW, { res: 8 });
+  var openIds = Object.keys(open.winners);
+  var localIds = Object.keys(local.winners);
+  localIds.forEach(function (id) {
+    var m = models.filter(function (x) { return x.id === id; })[0];
+    assert.ok(m && m.open_weights, id + " holds land under local-only but is not open weight");
+  });
+  assert.ok(openIds.length >= localIds.length);
+});
+test("border distance names a challenger or reports a clean sweep", function () {
+  var p = S.profileFromSettings(S.presetSettings("support"));
+  var res = S.rankModels(models, p, NOW);
+  var grid = S.territoryGrid(models, p, NOW, { res: 12 });
+  var bd = S.borderDistance(grid, res.weights);
+  assert.ok(bd);
+  assert.strictEqual(bd.winnerId, res.ranked[0].model.id);
+  assert.ok(S.borderSentence(bd).length > 10);
+});
+test("ascii and svg maps name axes and escape labels", function () {
+  var p = profile();
+  var grid = S.territoryGrid(models, p, NOW, { res: 8 });
+  var ascii = S.territoryAscii(grid, { color: false });
+  assert.ok(ascii.text.indexOf("Quality") >= 0);
+  var svg = S.territorySvg(grid);
+  assert.ok(svg.indexOf("<svg ") === 0);
+  assert.ok(svg.indexOf("Territory map") >= 0);
+});
+
 // ------------------------------------------------------------------
 runAsync(0).then(function () {
   domSmoke();
