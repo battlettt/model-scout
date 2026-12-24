@@ -40,6 +40,27 @@ function Invoke-Step([string]$Name, [string]$Exe, [string[]]$StepArgs, [bool]$Fa
     return @{ Code = $code; Output = ($output -join "`n") }
 }
 
+# Copy the committed site into the public page. Runs every time, and pushes only when a file differs,
+# so a push that failed once is retried on the next run.
+function Publish-Public() {
+    if (Test-Path (Join-Path $PublicRepo ".git")) {
+        Invoke-Step "public: pull" "git" @("-C", $PublicRepo, "pull", "--rebase", "origin", "main") $true | Out-Null
+        Invoke-Step "public: copy site" $NodeExe @("tools\publish_site.mjs", (Join-Path $PublicRepo "model-scout")) $true | Out-Null
+        if (git -C $PublicRepo status --porcelain -- model-scout) {
+            & git -C $PublicRepo add -- model-scout
+            Invoke-Step "public: commit" "git" @(
+                "-C", $PublicRepo,
+                "-c", "user.name=battlettt",
+                "-c", "user.email=99453095+battlettt@users.noreply.github.com",
+                "commit", "-m", "Refresh Model Scout data"
+            ) $true | Out-Null
+            Invoke-Step "public: push" "git" @("-C", $PublicRepo, "push", "origin", "main") $true | Out-Null
+        }
+    } else {
+        Write-Log "WARN: $PublicRepo is missing; the public page was not updated."
+    }
+}
+
 Set-Location $ProjectDir
 
 # Overlap lock (ignore locks older than 20 minutes as stale)
@@ -98,6 +119,7 @@ try {
         # Revert timestamp-only churn so the repo stays clean between meaningful changes
         Restore-CatalogFiles
         Write-Log "No meaningful catalog changes since last commit; local R7 web-board updated, skipped noisy git commit."
+        Publish-Public
         Write-Log "--- model-scout refresh done ---"
         exit 0
     }
@@ -114,23 +136,7 @@ try {
         Invoke-Step "git push origin main" "git" @("push", "origin", "main") $true | Out-Null
     }
 
-    # 5. Update the public page. A failure here is logged and retried on the next change.
-    if (Test-Path (Join-Path $PublicRepo ".git")) {
-        Invoke-Step "public: pull" "git" @("-C", $PublicRepo, "pull", "--rebase", "origin", "main") $true | Out-Null
-        Invoke-Step "public: copy site" $NodeExe @("tools\publish_site.mjs", (Join-Path $PublicRepo "model-scout")) $true | Out-Null
-        if (git -C $PublicRepo status --porcelain -- model-scout) {
-            & git -C $PublicRepo add -- model-scout
-            Invoke-Step "public: commit" "git" @(
-                "-C", $PublicRepo,
-                "-c", "user.name=battlettt",
-                "-c", "user.email=99453095+battlettt@users.noreply.github.com",
-                "commit", "-m", "Refresh Model Scout data"
-            ) $true | Out-Null
-            Invoke-Step "public: push" "git" @("-C", $PublicRepo, "push", "origin", "main") $true | Out-Null
-        }
-    } else {
-        Write-Log "WARN: $PublicRepo is missing; the public page was not updated."
-    }
+    Publish-Public
 
     Write-Log "--- model-scout refresh done ---"
     exit 0
