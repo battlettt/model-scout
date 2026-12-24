@@ -5,6 +5,8 @@ $NodeExe = "C:\Program Files\nodejs\node.exe"
 $Log = Join-Path $ProjectDir "refresh-r7.log"
 $LockFile = Join-Path $ProjectDir "refresh-r7.lock"
 $WebDest = "C:\Users\mslow\Services\web-boards\model-scout"
+# A sparse checkout of the portfolio repository, used only by this task. It holds the public copy.
+$PublicRepo = "C:\Users\mslow\Services\portfolio-publish"
 
 $env:GCM_INTERACTIVE = "never"
 $env:GIT_TERMINAL_PROMPT = "0"
@@ -84,8 +86,7 @@ try {
     Invoke-Step "tests/cli_mcp_tests.mjs" $NodeExe @("tests\cli_mcp_tests.mjs") $true $true | Out-Null
 
     # 3. Always publish fresh snapshot to local R7 web-boards (:8780/model-scout/)
-    if (-not (Test-Path $WebDest)) { New-Item -ItemType Directory -Force -Path $WebDest | Out-Null }
-    Invoke-Step "publish_site.mjs" $NodeExe @("tools\publish_site.mjs", $WebDest) $true $false | Out-Null
+    Invoke-Step "publish to web-boards" $NodeExe @("tools\publish_site.mjs", $WebDest) $true $true | Out-Null
     Write-Log "Published web app -> $WebDest (meaningful=$meaningful)"
 
     # 4. Commit and push to GitHub Pages only when meaningful data or date changed and tree is clean
@@ -111,6 +112,24 @@ try {
             "commit", "-m", "Refresh catalog from OpenRouter, Hugging Face, and models.dev ($stamp)"
         ) $true | Out-Null
         Invoke-Step "git push origin main" "git" @("push", "origin", "main") $true | Out-Null
+    }
+
+    # 5. Update the public page. A failure here is logged and retried on the next change.
+    if (Test-Path (Join-Path $PublicRepo ".git")) {
+        Invoke-Step "public: pull" "git" @("-C", $PublicRepo, "pull", "--rebase", "origin", "main") $true | Out-Null
+        Invoke-Step "public: copy site" $NodeExe @("tools\publish_site.mjs", (Join-Path $PublicRepo "model-scout")) $true | Out-Null
+        if (git -C $PublicRepo status --porcelain -- model-scout) {
+            & git -C $PublicRepo add -- model-scout
+            Invoke-Step "public: commit" "git" @(
+                "-C", $PublicRepo,
+                "-c", "user.name=battlettt",
+                "-c", "user.email=99453095+battlettt@users.noreply.github.com",
+                "commit", "-m", "Refresh Model Scout data"
+            ) $true | Out-Null
+            Invoke-Step "public: push" "git" @("-C", $PublicRepo, "push", "origin", "main") $true | Out-Null
+        }
+    } else {
+        Write-Log "WARN: $PublicRepo is missing; the public page was not updated."
     }
 
     Write-Log "--- model-scout refresh done ---"
