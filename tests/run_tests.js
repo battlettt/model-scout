@@ -1935,9 +1935,40 @@ test("no broken or absolute asset paths in markup that app.js builds", function 
 });
 test("AGENTS.md is a symlink to CLAUDE.md, and CLAUDE.md stays under 60 lines", function () {
   var a = path.join(ROOT, "AGENTS.md");
-  assert.ok(fs.lstatSync(a).isSymbolicLink(), "AGENTS.md must be a symlink");
-  assert.strictEqual(fs.readlinkSync(a), "CLAUDE.md");
+  var st = fs.lstatSync(a);
+  if (st.isSymbolicLink()) {
+    assert.strictEqual(fs.readlinkSync(a), "CLAUDE.md");
+  } else if (process.platform === "win32") {
+    var mode = require("child_process").execFileSync("git", ["ls-files", "-s", "AGENTS.md"], { cwd: ROOT, encoding: "utf8" }).trim();
+    assert.ok(/^120000\s/.test(mode), "AGENTS.md must stay git symlink mode 120000 on Windows");
+    assert.strictEqual(fs.readFileSync(a, "utf8").trim(), "CLAUDE.md");
+  } else {
+    assert.fail("AGENTS.md must be a symlink");
+  }
   assert.ok(fs.readFileSync(path.join(ROOT, "CLAUDE.md"), "utf8").trim().split("\n").length < 60);
+});
+
+section("Hugging Face & multi-source helpers");
+test("safeHfUrl pins links strictly to huggingface.co", function () {
+  assert.strictEqual(S.safeHfUrl("https://huggingface.co/zai-org/GLM-5.4"), "https://huggingface.co/zai-org/GLM-5.4");
+  assert.strictEqual(S.safeHfUrl("https://evil.example/zai-org/GLM-5.4"), "#");
+  assert.strictEqual(S.safeHfUrl("javascript:alert(1)"), "#");
+  assert.strictEqual(S.safeHfUrl(""), "#");
+});
+test("hfCardText escapes HTML and renders Hugging Face stats cleanly", function () {
+  var h = S.hfCardText({
+    huggingface: { repo_id: "zai-org/<GLM>", url: "https://huggingface.co/zai-org/GLM-5.4", params_b: 754, license: "mit", likes: 640, downloads_30d: 1200 }
+  });
+  assert.ok(h.indexOf("&lt;GLM&gt;") >= 0 && h.indexOf("<GLM>") < 0);
+  assert.ok(h.indexOf("754B params") >= 0 && h.indexOf("license mit") >= 0);
+  assert.strictEqual(S.hfCardText({}), "");
+});
+test("internetRefText formats models.dev reference specs cleanly", function () {
+  var t = S.internetRefText({
+    internet_ref: { direct_input_per_mtok: 2, direct_output_per_mtok: 10, knowledge_cutoff: "2026-08", release_date: "2026-12-21" }
+  });
+  assert.ok(/direct list \$2\.00 in \/ \$10\.00 out/.test(t) && /knowledge cutoff 2026-08/.test(t));
+  assert.strictEqual(S.internetRefText({}), "");
 });
 
 // ------------------------------------------------------------------

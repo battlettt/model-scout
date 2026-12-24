@@ -2125,6 +2125,43 @@
     try { storage.removeItem(KEY_STORAGE); return true; } catch (e) { return false; }
   }
 
+  function escPure(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function fmtPurePrice(v) {
+    if (!isNum(v)) return "?";
+    return "$" + (v < 0.1 && v > 0 ? v.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") : v.toFixed(2));
+  }
+  function safeHfUrl(u) { return /^https:\/\/huggingface\.co\/[^\s"'<>]+$/.test(String(u || "")) ? u : "#"; }
+
+  /** Hugging Face metadata summary for an open-weight catalog model (HTML-escaped with pinned HF link). */
+  function hfCardText(m) {
+    var hf = m && m.huggingface;
+    if (!hf || !hf.repo_id) return "";
+    var bits = [];
+    if (isNum(hf.params_b)) bits.push(hf.params_b + "B params");
+    if (hf.license && hf.license !== "not stated") bits.push("license " + hf.license);
+    if (isNum(hf.likes)) bits.push(hf.likes.toLocaleString("en-US") + " likes");
+    if (isNum(hf.downloads_30d)) bits.push(hf.downloads_30d.toLocaleString("en-US") + " 30d downloads");
+    return '<strong>Hugging Face:</strong> <a href="' + escPure(safeHfUrl(hf.url)) + '" rel="noopener">' + escPure(hf.repo_id) + "</a>" +
+      (bits.length ? " (" + escPure(bits.join(", ")) + ")." : ".");
+  }
+
+  /** Direct-provider reference line from models.dev when matched. */
+  function internetRefText(m) {
+    var ref = m && m.internet_ref;
+    if (!ref) return "";
+    var bits = [];
+    if (isNum(ref.direct_input_per_mtok) && isNum(ref.direct_output_per_mtok)) {
+      bits.push("direct list " + fmtPurePrice(ref.direct_input_per_mtok) + " in / " + fmtPurePrice(ref.direct_output_per_mtok) + " out per 1M");
+    }
+    if (ref.knowledge_cutoff) bits.push("knowledge cutoff " + ref.knowledge_cutoff);
+    if (ref.release_date) bits.push("released " + ref.release_date);
+    return bits.length ? "Internet registry (models.dev): " + bits.join("; ") + "." : "";
+  }
+
   var api = {
     STALE_AFTER_DAYS: STALE_AFTER_DAYS, REQUIRED_FIELDS: REQUIRED_FIELDS, SWITCH_MARGIN: SWITCH_MARGIN,
     monthlyCost: monthlyCost, blendedPrice: blendedPrice, staleStatus: staleStatus, validateEntry: validateEntry,
@@ -2140,6 +2177,7 @@
     FACTORS: FACTORS, normalizeWeights: normalizeWeights, weightsAt: weightsAt, sharesToPercents: sharesToPercents,
     tippingPoints: tippingPoints, tipWeights: tipWeights, tipSentence: tipSentence, shareLabel: shareLabel,
     marketWatch: marketWatch, pctChange: pctChange, leverOptions: leverOptions, whatIfs: whatIfs,
+    safeHfUrl: safeHfUrl, hfCardText: hfCardText, internetRefText: internetRefText,
     OPENROUTER_CHAT_URL: OPENROUTER_CHAT_URL, OLLAMA_CHAT_URL: OLLAMA_CHAT_URL, LOCAL_MODEL: LOCAL_MODEL,
     DEFAULT_CHAT_MODEL: DEFAULT_CHAT_MODEL, FEATURED_CHAT_MODELS: FEATURED_CHAT_MODELS, KEY_STORAGE: KEY_STORAGE,
     buildChatRequest: buildChatRequest, chatText: chatText, httpErrorText: httpErrorText, localModeCheck: localModeCheck,
@@ -2550,6 +2588,8 @@
         (extraPricesText(m) ? '<p class="facts">' + esc(extraPricesText(m)) + "</p>" : "") +
         (zdrText(m) ? '<p class="facts">' + esc(zdrText(m)) + "</p>" : "") +
         (hostsText(m) ? '<p class="facts">' + esc(hostsText(m)) + "</p>" : "") +
+        (hfCardText(m) ? '<p class="facts">' + hfCardText(m) + "</p>" : "") +
+        (internetRefText(m) ? '<p class="facts">' + esc(internetRefText(m)) + "</p>" : "") +
         (m.strengths.length ? '<p class="facts"><strong>Strengths:</strong> ' + esc(m.strengths.join("; ")) + ".</p>" : "") +
         (m.limits.length ? '<p class="facts"><strong>Limits:</strong> ' + esc(m.limits.join("; ")) + ".</p>" : "") +
         "</details>" +
@@ -3209,6 +3249,42 @@
     btn.textContent = open ? "Show fewer" : "Show all " + rows.length;
   }
 
+  function renderHfRadar() {
+    var listEl = $("hf-radar"), countEl = $("hf-radar-count"), metaEl = $("hf-radar-meta");
+    if (!listEl) return;
+    var radar = state.catalog && state.catalog.hf_radar;
+    var items = radar && Array.isArray(radar.models) ? radar.models : [];
+    var filter = state.hfFilter || "all";
+    var shown = items.filter(function (x) {
+      if (filter === "all") return true;
+      if (filter === "local") return x.local_hardware === "laptop" || x.local_hardware === "workstation";
+      return x.pipeline_tag === filter;
+    });
+    if (countEl) countEl.textContent = shown.length ? String(shown.length) : "";
+    if (metaEl) {
+      metaEl.textContent = radar && radar.snapshot ?
+        "Scouted from Hugging Face Hub on " + radar.snapshot + " across text, vision, and embedding models. Parameter counts come from safetensors metadata when listed." :
+        "No Hugging Face snapshot in this catalog yet. Run tools/scout_refresh.mjs to populate it.";
+    }
+    if (!shown.length) {
+      listEl.innerHTML = '<li class="mw-empty">No Hugging Face models match this filter right now.</li>';
+      return;
+    }
+    listEl.innerHTML = shown.map(function (x) {
+      var hw = x.local_hardware && x.local_hardware !== "unknown" ? x.local_hardware : "hardware unknown";
+      var size = isNum(x.params_b) ? x.params_b + "B" : "size unstated";
+      var dl = isNum(x.downloads_30d) ? x.downloads_30d.toLocaleString("en-US") + " 30d dl" : "dl unstated";
+      var lk = isNum(x.likes) ? x.likes.toLocaleString("en-US") + " likes" : "";
+      return '<li class="hf-item">' +
+        '<p class="mw-name"><a href="' + esc(safeHfUrl(x.url)) + '" rel="noopener">' + esc(x.repo_id) + "</a> " +
+        '<span class="badge">' + esc(x.pipeline_label || x.pipeline_tag) + "</span>" +
+        (x.gated ? ' <span class="badge warn">Gated</span>' : "") + "</p>" +
+        '<p class="mw-facts">' + esc(size + " (" + hw + ") | license: " + (x.license || "not stated") + " | " + dl + (lk ? " | " + lk : "")) + "</p>" +
+        (x.openrouter_id ? '<p class="mw-fit is-in">Also hosted on OpenRouter: <code>' + esc(x.openrouter_id) + "</code></p>" : "") +
+        "</li>";
+    }).join("");
+  }
+
   function renderMarket(res, p) {
     var live = state.live && state.live.ok, catDate = state.catalog ? state.catalog.catalog_date : "unknown";
     var entries = state.base.concat(live ? state.liveOnly : []);
@@ -3267,6 +3343,7 @@
           (ranked ? " Ranks #" + ranked.rank + " for you." : "") + "</p></li>";
     }), state.mwOpen.retire, "mw-retire-more",
       live ? "No retirement dates announced for any listed model." : "No retirement dates in the bundled snapshot. The live list may know more.");
+    renderHfRadar();
   }
 
   function renderSwitch() {
@@ -3293,8 +3370,15 @@
 
   function renderStatus() {
     var c = state.catalog, st = staleStatus({ last_verified: c.catalog_date }, state.now, c.stale_after_days);
-    var html = '<p><strong>Bundled catalog dated ' + esc(c.catalog_date) + "</strong> (" + state.base.length + " models, " +
+    var rm = c && c.refresh_meta;
+    var hfCount = c && c.hf_radar && Array.isArray(c.hf_radar.models) ? c.hf_radar.models.length : 0;
+    var html = '<p><strong>Bundled catalog dated ' + esc(c.catalog_date) + "</strong> (" + state.base.length + " models" +
+      (hfCount ? " + " + hfCount + " Hugging Face radar models" : "") + ", " +
       (st.ageDays != null ? st.ageDays + (st.ageDays === 1 ? " day old" : " days old") : "age unknown") + ", loaded from " + esc(state.catalogOrigin) + "). ";
+    if (rm && rm.refreshed_at) {
+      html += "Last R7 multi-source refresh: " + esc(String(rm.refreshed_at).replace("T", " ").slice(0, 16) + " UTC") +
+        " (OpenRouter, Hugging Face, models.dev). ";
+    }
     if (st.stale) html += '<span class="badge stale">Stale</span> This catalog is older than ' + c.stale_after_days + " days. Treat prices as possibly out of date. ";
     html += "</p>";
     var L = state.live;
@@ -3889,6 +3973,17 @@
         if (state.lastRes) renderMarket(state.lastRes, state.lastProfile);
       });
     });
+    if ($("hf-radar-filters")) {
+      $("hf-radar-filters").addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-hf-filter]") : null;
+        if (!b) return;
+        state.hfFilter = b.getAttribute("data-hf-filter") || "all";
+        Array.prototype.forEach.call($("hf-radar-filters").querySelectorAll("[data-hf-filter]"), function (x) {
+          x.setAttribute("aria-pressed", String(x === b));
+        });
+        renderHfRadar();
+      });
+    }
     $("tips").addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest(".tip-try") : null;
       if (b) tryTip(b.getAttribute("data-tip-key"), b.getAttribute("data-tip-dir"));
