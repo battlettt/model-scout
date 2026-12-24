@@ -1,6 +1,6 @@
 # CLAUDE.md — Model Scout
 
-Interactive website that researches LLMs and recommends the right model for a task. Look: a scouting draft board: the form is the needs sheet, results are the draft board (first-overall card with a dark nameplate band, the big board table, scouting cards with a five-factor stat line), the robustness check reads "taken first in N of 300 mock drafts" (one square per rerun), tipping points are the scout's note, market watch is the transaction wire. Condensed display headings from system fonts (`--font-display`), one draft-day orange accent, `--board*` tokens for the dark nameplates. Keep new UI in this vocabulary, with plain words alongside.
+Interactive website that researches LLMs and recommends the right model for a task. Look: a scout's field survey. The first screen is a territory map of priority mixes; the form, draft board, cards, wire and playbook stay one click deeper. Condensed display headings, field green, one draft-day orange accent. Keep new UI in this vocabulary, with plain words alongside.
 
 ## What it is
 - Task profiler: plain-language task + constraints (budget, latency, quality, privacy, context, modality).
@@ -31,7 +31,7 @@ Interactive website that researches LLMs and recommends the right model for a ta
 - `node --check` every JS file. No browser in CI: tests cover the engine, catalog, and static checks.
 
 ## Layout
-- `index.html`, `styles.css`, `app.js`, `catalog.json` at the repo root are the whole app (deploy these four; the favicon is an inline SVG).
+- Deploy `index.html`, `styles.css`, `app.js`, `catalog.json`, `slowly.js`, `map-ui.js`, `map-worker.js` (favicon is inline SVG).
 - `app.js`: pure engine (weights, scoring, cost, staleness, validation, live merge, switch check, robustness, settings links, presets) exported for node, then browser UI.
 - `tools/refresh_catalog.js`: refreshes catalog.json from a saved OpenRouter model list (prices, context, capabilities, input types, cache and batch prices, output limits, dates) and re-embeds it. Never touches editorial fields. Not deployed.
 - `index.html` embeds a copy of `catalog.json` for `file://` use. After editing the catalog, `app.js` or `styles.css` run `node tests/sync_embedded_catalog.js`: it re-embeds the catalog and stamps `app.js?v=` / `styles.css?v=` with a content hash so a deploy never mixes cached old files with the new page; a test fails if either drifts.

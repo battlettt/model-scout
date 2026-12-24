@@ -2,6 +2,8 @@
 
 Zero-dependency LLM recommender, monthly cost estimator, pinned-model auditor, MCP server, GitHub Action, and static web app. Every surface shares the exact same pure scoring engine (`app.js`), 300-rerun Monte Carlo confidence check, and verified catalog (`catalog.json`).
 
+The first screen is a territory map. Each point is a mix of three priorities. The ranker names the winner there, relief shows how decisive the win is, and constraints flood land when a model is ruled out. `model-scout map` (or `scout map`) prints the same map in the terminal and can write SVG. Recommend, the CLI stability lines, and MCP `recommend_model` now include the distance to the nearest border.
+
 Live web app: https://battlettt.github.io/model-scout/
 
 ## CLI
@@ -29,6 +31,9 @@ npx github:battlettt/model-scout check ./src --fail-on-retired
 
 # Print a ready-to-use OpenRouter request with automatic fallback models
 npx github:battlettt/model-scout snippet anthropic/claude-sonnet-5.5 --fallback --lang javascript
+
+# Territory map of who wins at each mix of quality, cost and speed
+npx github:battlettt/model-scout map --preset coding-agent --svg survey.svg
 ```
 
 ### CLI commands
@@ -37,6 +42,7 @@ npx github:battlettt/model-scout snippet anthropic/claude-sonnet-5.5 --fallback 
 - `catalog`: Lists models in `catalog.json` with pricing, context window, quality tier, capabilities, ZDR endpoints, and provider host counts. Supports `--requires`, `--provider`, `--task`, `--kind`, `--modality`, and `--json`.
 - `check <file-or-dir>`: Scans files or directories for pinned catalog model IDs (`openrouter_id` or short `id`). Reports retired models, scheduled retirements, stale verification dates, optional live OpenRouter price changes (`--live`), and cheaper drop-in alternatives. Exits non-zero when `--fail-on-retired` (or `--fail-on-retiring`) is set. Supports `--markdown` and `--json`.
 - `snippet <model-id>`: Outputs a `curl`, `python` (stdlib), or `javascript` (`fetch`) OpenRouter request reading `OPENROUTER_API_KEY` from the environment. Pass `--fallback` to include up to two ranked compatible fallback models via OpenRouter's `models` array.
+- `map` (alias `scout map`): Prints the territory map in the terminal. `--svg` writes a survey sheet. `--axes` picks the three mapped factors. Recommend output includes the distance to the nearest border.
 
 ## MCP Server (Claude Code and Cursor)
 

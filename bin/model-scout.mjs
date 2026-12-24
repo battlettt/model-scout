@@ -10,6 +10,8 @@ import {
   filterCatalog,
   scanPaths,
   buildSnippet,
+  buildProfile,
+  resolveNow,
   fetchLiveOpenRouterData,
   formatCheckMarkdown
 } from "../lib/engine.mjs";
@@ -24,12 +26,15 @@ Usage:
   model-scout catalog [options]
   model-scout check [file-or-dir...] [options]
   model-scout snippet <model-id> [options]
+  model-scout map [options]
+  model-scout scout map [options]
 
 Commands:
   recommend   Rank models for a task with 300-rerun Monte Carlo confidence and monthly cost.
   catalog     List models in the catalog, optionally filtered by requirements.
   check       Scan files/directories for pinned model IDs and audit retirements, price changes, and cheaper drop-ins.
   snippet     Print a ready-to-use OpenRouter request (curl, python, or javascript) with optional fallbacks.
+  map         Print the territory map of who wins at each mix of three priorities. Alias: scout map.
 
 Recommend options:
   --task <text>                 Plain-language task description
@@ -72,6 +77,14 @@ Snippet options:
   --requires <list>             Apply snippet requirements (e.g. json,zdr,tools)
   --json                        Emit machine-readable JSON
 
+Map options:
+  --preset <id>                 Same profile flags as recommend
+  --axes <a,b,c>                Three factors: cost, quality, latency, context, privacy
+  --res <n>                     Grid resolution, 8 to 64 (default 24)
+  --svg <path>                  Write an SVG of the map
+  --no-color                    Plain glyphs, no ANSI colour
+  --json                        Emit the grid summary as JSON
+
 Global options:
   --catalog <path>              Use an alternate catalog JSON file
   --now <YYYY-MM-DD>            Override current date for deterministic checks
@@ -83,13 +96,13 @@ const VALUE_FLAGS = new Set([
   "task", "preset", "task-type", "quality", "latency", "context", "modality",
   "budget", "monthly-cap", "requires", "input-tokens", "output-tokens",
   "requests-per-month", "cache-share", "top", "provider", "kind", "lang",
-  "catalog", "now"
+  "catalog", "now", "axes", "res", "svg"
 ]);
 
 const BOOL_FLAGS = new Set([
   "json", "local", "batch", "fallback", "no-fallback",
   "fail-on-retired", "fail-on-retiring", "live", "markdown",
-  "help", "version"
+  "help", "version", "no-color"
 ]);
 
 export function parseArgv(argv) {
@@ -213,6 +226,9 @@ function formatRecommendText(out) {
     lines.push("");
     lines.push(`Tipping point: ${out.tippingPoints.summary}`);
   }
+  if (out.borderDistance && out.borderDistance.summary) {
+    lines.push(`Distance to nearest border: ${out.borderDistance.summary}`);
+  }
 
   lines.push("");
   lines.push(`Catalog date: ${out.catalogDate || "unknown"} | Ranked: ${out.totalRanked} | Excluded: ${out.excludedCount}`);
@@ -306,7 +322,11 @@ export async function runCli(argv, io = {}) {
     return 2;
   }
 
-  const { command, args, flags } = parsed;
+  let { command, args, flags } = parsed;
+  if (command === "scout" && args[0] === "map") {
+    command = "map";
+    args = args.slice(1);
+  }
 
   if (flags.version) {
     stdout.write(`${PKG.version}\n`);
@@ -402,6 +422,53 @@ export async function runCli(argv, io = {}) {
       }
       if (flags["fail-on-retiring"] && (report.summary.retired > 0 || report.summary.retiring > 0)) {
         return 1;
+      }
+      return 0;
+    }
+
+    if (command === "map") {
+      const { profile } = buildProfile({
+        task: flags.task,
+        preset: flags.preset,
+        taskType: flags["task-type"],
+        quality: flags.quality,
+        latency: flags.latency,
+        contextNeed: flags.context !== undefined ? Number(flags.context) : undefined,
+        modality: flags.modality,
+        budget: flags.budget !== undefined ? Number(flags.budget) : undefined,
+        monthlyCap: flags["monthly-cap"] !== undefined ? Number(flags["monthly-cap"]) : undefined,
+        requires: flags.requires,
+        localOnly: flags.local ? true : undefined,
+        inputTokens: flags["input-tokens"] !== undefined ? Number(flags["input-tokens"]) : undefined,
+        outputTokens: flags["output-tokens"] !== undefined ? Number(flags["output-tokens"]) : undefined,
+        requestsPerMonth: flags["requests-per-month"] !== undefined ? Number(flags["requests-per-month"]) : undefined,
+        cacheShare: flags["cache-share"] !== undefined ? Number(flags["cache-share"]) : undefined,
+        useBatch: flags.batch ? true : undefined
+      });
+      const axes = flags.axes ? String(flags.axes).split(",").map((s) => s.trim()).filter(Boolean) : core.MAP_AXES_DEFAULT;
+      const resN = flags.res !== undefined ? Number(flags.res) : 24;
+      const now = resolveNow(flags.now);
+      const grid = core.territoryGrid(catalog.models, profile, now, { axes, res: resN });
+      const weights = core.computeWeights(profile);
+      const border = core.borderDistance(grid, weights);
+      if (flags.svg) {
+        const svg = '<?xml version="1.0" encoding="UTF-8"?>\n' + core.territorySvg(grid).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+        fs.writeFileSync(flags.svg, svg);
+      }
+      if (flags.json) {
+        stdout.write(JSON.stringify({
+          axes: grid.axes,
+          res: grid.res,
+          winners: grid.winners,
+          labels: grid.labels,
+          borderDistance: border,
+          svg: flags.svg || null
+        }, null, 2) + "\n");
+      } else {
+        const useColor = !flags["no-color"] && stdout.isTTY;
+        stdout.write(core.territoryAscii(grid, { color: useColor }).text);
+        stdout.write(core.borderSentence(border) + "\n");
+        if (flags.svg) stdout.write(`Wrote ${flags.svg}\n`);
       }
       return 0;
     }

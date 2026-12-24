@@ -355,6 +355,39 @@ test("CLI snippet prints curl, python, javascript snippets with and without --fa
   assert.ok(rBad.err.includes("not found"));
 });
 
+test("CLI map prints a territory map, border distance, and can write SVG", async () => {
+  const tmp = makeTempDir();
+  const svgPath = path.join(tmp, "survey.svg");
+  const plain = await captureCli(["map", "--preset", "support", "--now", "2026-11-20", "--no-color", "--res", "10"]);
+  assert.strictEqual(plain.code, 0, plain.err);
+  assert.ok(plain.out.includes("Quality") || plain.out.includes("Cost"));
+  assert.ok(/border/i.test(plain.out));
+  const scout = await captureCli(["scout", "map", "--preset", "bulk", "--json", "--res", "8", "--svg", svgPath, "--now", "2026-11-20"]);
+  assert.strictEqual(scout.code, 0, scout.err);
+  const data = JSON.parse(scout.out);
+  assert.ok(data.winners && Object.keys(data.winners).length >= 1);
+  assert.ok(data.borderDistance);
+  assert.ok(fs.existsSync(svgPath));
+  assert.ok(fs.readFileSync(svgPath, "utf8").includes("<svg"));
+});
+
+test("recommend JSON includes distance to nearest border", async () => {
+  const res = await captureCli(["recommend", "--preset", "coding-agent", "--json", "--now", "2026-11-20"]);
+  assert.strictEqual(res.code, 0, res.err);
+  const data = JSON.parse(res.out);
+  assert.ok(data.borderDistance);
+  assert.ok(typeof data.borderDistance.summary === "string");
+});
+
+test("publish_site copies and verifies the site files", async () => {
+  const { publishSite, SITE_FILES } = await import("../tools/publish_site.mjs");
+  const tmp = makeTempDir();
+  const out = publishSite(tmp);
+  assert.strictEqual(out.files.length, SITE_FILES.length);
+  SITE_FILES.forEach((f) => assert.ok(fs.existsSync(path.join(tmp, f)), f));
+  assert.strictEqual(out.models, catalogDirect.models.length);
+});
+
 test("CLI rejects unknown commands and unknown options with exit code 2", async () => {
   const u1 = await captureCli(["bogus-cmd"]);
   assert.strictEqual(u1.code, 2);
